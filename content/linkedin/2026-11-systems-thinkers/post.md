@@ -16,28 +16,24 @@ engagement: "Stay online for the first hour and answer every comment with substa
 
 "We need more systems thinkers in a world with AI."
 
-This one quote from  the interview with Netflix's Chief Product Elizabeth Stone, makes me ponder, strike me,  
+This one quote from the interview with Elizabeth Stone, Netflix's Chief Product and Technology Officer, struck me and made me think.
 
-It made me look at my own, my colleges and team work. I started noticed and find a name for what is going on with me and few other folks from my organizattion. On many days I barely touch the code, I was afraid that I broke something, in ifrastructure, main architecture or composition. I was miss the coding, pushing to prod, and it makes me feel less valuable or worthless.
+It made me look at my own work and at my team's. I started to notice, and found a name for, what was happening to me and a few other people in my organization.
 
-I felt that my recent management role pushed me into direction where my tech skils doesn't matter. But after listinging it I realized that those like me has an advantage, we know the busisness value, we know the broder contexet, and thanks to AI we could start shipping.
+On many days I barely touched the code, afraid of breaking something in the infrastructure, the core architecture or how the parts fit together. I missed coding and pushing to prod, and it made me feel less valuable, even worthless.
 
+I felt my management role had pushed me in a direction where my tech skills didn't matter. After listening to the interview, I realized that people like me have an advantage: we know the business value and the broader context, and thanks to AI we can start shipping.
 
-This doesn't end on me, this spread on the team as well, my role is to encourage the ones with potential to levered their skill, develope the new one (more in the blog) 
-But thanks to Agents write it, and everyone on my team can now build far beyond their own area.
+It doesn't end with me. Thanks to agents, everyone on my team can now build far beyond their own area. My role is to encourage the people with potential to use their skills and grow new ones.
 
-What still matters is knowing what is worth building, and how it fits with everything else the company builds.
-
-💡 That was my realization: in the AI era, the most valuable people are not the fastest coders. They know one area deeply, they understand the business and the other teams, and they always have a plan.
+💡 That's what systems thinkers are: not the fastest coders, but people who know one area deeply, understand the business and the other teams, and know what is worth building.
 
 🧭 My simple test: if I left them alone for six months, would they know what to build?
-
-These are the people I want to hire, grow and keep. That's what pushed me to write my thoughts down.
 
 🎧 The interview that started it:
 https://www.youtube.com/watch?v=t0GiTyz4syY
 
-The same answer from Google Research, and my blog post, are in the first comment.
+The same answer from Google Research, and my blog post on how to spot and grow these people, are in the first comment.
 
 Who in your team would pass the six-month test?
 
