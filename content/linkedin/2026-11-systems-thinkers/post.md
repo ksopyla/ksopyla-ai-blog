@@ -2,7 +2,7 @@
 title: "After the Netflix interview: who am I now, and who matters most in my AI teams"
 date: 2026-11-18
 platform: linkedin
-status: draft
+status: ready
 content_score: 4.0
 related_blog_post: "https://ai.ksopyla.com/posts/systems-thinkers/"
 format: "Personal story post: the Netflix interview made me ask who I am now, how I work with AI and how AI helps my team; the realization led to the blog post. Shares the Netflix video. The Google Research answer and the blog post go in the first comment."
