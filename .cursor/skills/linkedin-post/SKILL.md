@@ -58,12 +58,12 @@ Use link posts sparingly. If reach is the goal, keep the value in the post itsel
 
 ## Post Format Rules
 
-- **Length**: 800-1800 characters for text posts unless the format clearly benefits from shorter copy
+- **Length**: 800-1800 characters for text posts unless the format clearly benefits from shorter copy. For a post that accompanies a blog post, aim for about 1,000-1,300: Krzysztof's approved versions keep getting shorter
 - **Line breaks**: single blank lines between paragraphs
 - **No markdown**: LinkedIn does not render markdown
 - **Voice**: first person, specific, modest, technical, human
 - **Hashtags**: usually 3 total, occasionally 4, placed at the bottom
-- **Emojis**: optional, 0-2 max, only if natural
+- **Emojis**: Krzysztof likes them. Use at least one, usually 2-4, as markers at the start of key lines (💡 the realization, 🧭 a test or a plan, 🎧 a talk or podcast to watch). When the blog post uses emojis or a callout icon, reuse the same ones so the two correlate. Don't put an emoji on every line
 - **Visuals**: prefer a useful chart, diagram, architecture sketch, or carousel over decorative art
 
 ## Text Post Structure
@@ -133,11 +133,30 @@ Instead:
 - keep one practical takeaway people can reuse
 - make the post useful even if the reader never clicks the article
 
+### 3a. Tell his story, not the article's outline
+
+The LinkedIn post is not a compressed blog post. Krzysztof rejected versions that packed the blog's signals into a list, and versions framed around the sources ("two podcasts made me…"). What he approves is his own path, in his order:
+
+1. **The trigger:** what he watched, read or ran into, named exactly (person, role, show). Use the person's real title; check it in the blog post.
+2. **What it made him think about:** his own work, his role, his team. Write it as statements, not a string of rhetorical questions.
+3. **The realization:** one clear sentence. This is the line people save.
+4. **One takeaway readers can use:** a test, a signal or a habit from the blog post (e.g. "if I left them alone for six months, would they know what to build?").
+5. **Why he wrote the blog post**, then the source link and one question to readers.
+
+Rules that came from his feedback:
+- **One question to readers, at the end.** Tie it to the takeaway ("Who in your team would pass the six-month test?").
+- **General examples.** Prefer "everyone on my team can now build far beyond their own area" over narrow stack examples like "a backend engineer changes a React component".
+- **Never invent the moment.** If he did not say when or how he watched or read something, don't write "I stopped the podcast" or "last night". Use only what he told you or what the blog post says.
+
 ### 4. Add the click only after value
 
 If including the blog link, add it late and lightly.
 
 The post should still work without the link.
+
+Link placement that works for him:
+- **Post inspired by a talk or podcast:** put that video's link in the post, as the only URL, so LinkedIn shows the video preview card. Put the blog link, and any second source that gave the same answer, in the first comment. Post the comment right after the post when the post points to it ("…are in the first comment").
+- **Other posts:** no link in the post. Add the blog link as the first comment after about an hour.
 
 ## Turning One Article Into A Series
 
@@ -298,6 +317,35 @@ What's the most important thing you think people are missing here?
 #AIResearch #PaperReview #[TopicTag]
 ```
 
+### Template 5: Inspiration Story (accompanies a blog post)
+
+Approved for the systems thinkers post (`content/linkedin/2026-11-systems-thinkers/`):
+
+```
+After watching [show]'s interview with [person, exact title], one sentence stayed with me:
+
+"[quote]"
+
+It made me look at my own work. [2-3 short statements about his role, his work with AI, his team.]
+
+[What still matters now, in one sentence.]
+
+💡 That was my realization: [the core claim, one or two sentences].
+
+🧭 [One takeaway readers can use: a test, a signal, a habit.]
+
+[Why this pushed him to write the blog post, one line.]
+
+🎧 The interview that started it:
+[video URL]
+
+[What is in the first comment.]
+
+[One question tied to the takeaway?]
+
+#AIEngineering #EngineeringManagement #Leadership
+```
+
 ## Tone Rules
 
 - Write as Krzysztof, not as a company account
@@ -358,6 +406,12 @@ related_blog_post: ""
 
 [The post text exactly as it should appear on LinkedIn]
 ```
+
+Useful extra frontmatter fields: `hook_alternatives`, `link_strategy`, `tagging`, `engagement`, `video`, `visual`.
+
+Next to it:
+- `post.txt`: the same post text in plain text, which is what he pastes into LinkedIn. A Markdown preview joins bullet lines, so he never copies from `post.md`. Keep the two in sync after every edit.
+- `comment.md`: the first comment (blog link, second source), with a `use:` line saying when to post it.
 
 ### `carousel_X.md`
 

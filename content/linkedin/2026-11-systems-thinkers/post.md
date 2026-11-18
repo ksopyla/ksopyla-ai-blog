@@ -22,13 +22,13 @@ It made me look at my own work. My title hasn't changed, but my role has. On man
 
 What still matters is knowing what is worth building, and how it fits with everything else the company builds.
 
-That was my realization: in the AI era, the most valuable people are not the fastest coders. They know one area deeply, they understand the business and the other teams, and they always have a plan.
+💡 That was my realization: in the AI era, the most valuable people are not the fastest coders. They know one area deeply, they understand the business and the other teams, and they always have a plan.
 
-My simple test: if I left them alone for six months, would they know what to build?
+🧭 My simple test: if I left them alone for six months, would they know what to build?
 
 These are the people I want to hire, grow and keep. That's what pushed me to write my thoughts down.
 
-The interview that started it:
+🎧 The interview that started it:
 https://www.youtube.com/watch?v=t0GiTyz4syY
 
 The same answer from Google Research, and my blog post, are in the first comment.
