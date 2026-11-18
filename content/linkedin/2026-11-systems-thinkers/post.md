@@ -14,11 +14,17 @@ followup: "followup_post.txt is the longer version with four of the signals. Use
 engagement: "Stay online for the first hour and answer every comment with substance: a signal, an example from your teams, or a follow-up question."
 ---
 
-After watching Lenny Rachitsky's interview with Elizabeth Stone, Netflix's Chief Product and Technology Officer, one sentence stayed with me:
-
 "We need more systems thinkers in a world with AI."
 
-It made me look at my own work. My title hasn't changed, but my role has. On many days I barely touch the code. Agents write it, and everyone on my team can now build far beyond their own area.
+This one quote from  the interview with Netflix's Chief Product Elizabeth Stone, makes me ponder, strike me,  
+
+It made me look at my own, my colleges and team work. I started noticed and find a name for what is going on with me and few other folks from my organizattion. On many days I barely touch the code, I was afraid that I broke something, in ifrastructure, main architecture or composition. I was miss the coding, pushing to prod, and it makes me feel less valuable or worthless.
+
+I felt that my recent management role pushed me into direction where my tech skils doesn't matter. But after listinging it I realized that those like me has an advantage, we know the busisness value, we know the broder contexet, and thanks to AI we could start shipping.
+
+
+This doesn't end on me, this spread on the team as well, my role is to encourage the ones with potential to levered their skill, develope the new one (more in the blog) 
+But thanks to Agents write it, and everyone on my team can now build far beyond their own area.
 
 What still matters is knowing what is worth building, and how it fits with everything else the company builds.
 
