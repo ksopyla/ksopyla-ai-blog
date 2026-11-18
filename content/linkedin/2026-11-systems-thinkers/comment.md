@@ -4,6 +4,8 @@ platform: linkedin
 use: "Paste as the first comment right after posting, because the post points to it."
 ---
 
-The second talk: Yossi Matias, head of Google Research, with Sinéad Bovell on the kind of thinker who will thrive in the AI era: https://www.youtube.com/watch?v=FlOufV3hZFo
+A few months later, Google Research gave the same answer. Yossi Matias, head of Google Research, described the colleagues he looks for: people who connect disciplines, ask the right questions and judge the trade-offs. The host, Sinéad Bovell, summed it up: "that's a systems thinker."
+https://www.youtube.com/watch?v=FlOufV3hZFo
 
-My take, with the six signals I use to spot systems thinkers, what leaders can do to grow them, and three habits that help an engineer become one: https://ai.ksopyla.com/posts/systems-thinkers/
+My thoughts, with the six signals I use to spot systems thinkers, what leaders can do to grow them, and three habits that help an engineer become one:
+https://ai.ksopyla.com/posts/systems-thinkers/
