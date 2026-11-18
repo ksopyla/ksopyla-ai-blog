@@ -2,23 +2,21 @@ After watching Lenny Rachitsky's interview with Elizabeth Stone, Netflix's Chief
 
 "We need more systems thinkers in a world with AI."
 
-It got me thinking about myself.
+It made me look at my own work. My title hasn't changed, but my role has. On many days I barely touch the code. Agents write it, and everyone on my team can now build far beyond their own area.
 
-Who am I now? My title hasn't changed, but this year my role drifted from engineering manager toward staff engineer. I take part in RFCs and design discussions, and I build more things myself, with AI.
+What still matters is knowing what is worth building, and how it fits with everything else the company builds.
 
-How do I work with AI, and how can I get better at it? On many days I barely touch the code. I don't read most of what the agent writes. What matters is what we build, and whether it fits with what other teams build.
+That was my realization: in the AI era, the most valuable people are not the fastest coders. They know one area deeply, they understand the business and the other teams, and they always have a plan.
 
-How is AI helping my team? Everyone can now build far beyond their own area. A backend engineer changes a React component. A frontend developer writes the Terraform that deploys it.
+My simple test: if I left them alone for six months, would they know what to build?
 
-Then came the realization. When anyone can build almost anything, the most valuable people are not the fastest coders. They know one area deeply, they see how their work fits into the company, and they know what is worth building. They are systems thinkers. These are the people I want to hire, grow and keep, and the person I want to become.
-
-That motivated me to write down my thoughts: how I spot systems thinkers, how leaders can grow them, and how an engineer can become one.
+These are the people I want to hire, grow and keep. That's what pushed me to write my thoughts down.
 
 The interview that started it:
 https://www.youtube.com/watch?v=t0GiTyz4syY
 
-My blog post, and the same answer from Google Research, are in the first comment.
+The same answer from Google Research, and my blog post, are in the first comment.
 
-Who is the systems thinker in your team?
+Who in your team would pass the six-month test?
 
 #AIEngineering #EngineeringManagement #Leadership
