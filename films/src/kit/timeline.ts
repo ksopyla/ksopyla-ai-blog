@@ -23,7 +23,7 @@ export const buildTimeline = (script: FilmScript, voice: VoiceData, fps: number)
     const v = voice[l.id];
     if (!v) throw new Error(`No voice for line ${l.id}: run npm run voice -- ${script.id}`);
     const shown = captionWords(l.text);
-    const from = cursor + Math.round((l.gap ?? 0.25) * fps);
+    const from = cursor + Math.round((l.gap ?? (script.take === 'single' ? 0 : 0.25)) * fps);
     const to = from + Math.round(v.duration * fps);
     cursor = to;
     return {

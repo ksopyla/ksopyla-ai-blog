@@ -8,7 +8,7 @@ import type {MusicData, SoundData, VoiceData} from './script';
 import {duckedVolume} from './motion';
 import type {Timeline} from './timeline';
 
-export const LEVELS = {voice: -18, voiceRange: 0.4, sfx: -21, musicGap: -22, duck: -10};
+export const LEVELS = {voice: -18, voiceRange: 0.4, sfx: -21, musicGap: -22, duck: -8};
 
 const dbToGain = (db: number) => 10 ** (db / 20);
 
@@ -19,8 +19,10 @@ type Gains = {voice: Record<string, number>; sfx: Record<string, number[]>; musi
 export const mixGains = ({voice, sounds, music}: Mix): Gains => {
   const vl = Object.entries(voice).map(([id, v]) => [id, v.lufs ?? LEVELS.voice] as const);
   const mean = vl.reduce((s, [, l]) => s + l, 0) / Math.max(1, vl.length);
+  // one continuous take keeps its own dynamics: every segment gets the same gain
+  const oneTake = Object.values(voice).every((v) => v.file.includes('-take-'));
   const raw = {
-    voice: Object.fromEntries(vl.map(([id, l]) => [id, LEVELS.voice + LEVELS.voiceRange * (l - mean) - l])),
+    voice: Object.fromEntries(vl.map(([id, l]) => [id, oneTake ? LEVELS.voice - mean : LEVELS.voice + LEVELS.voiceRange * (l - mean) - l])),
     sfx: Object.fromEntries(Object.entries(sounds).map(([k, takes]) => [k, takes.map((t) => LEVELS.sfx - t.lufs)])),
     music: LEVELS.musicGap - music.lufs,
   };
@@ -79,8 +81,9 @@ export const Music = ({tl, fadeOutFrom, fadeOutTo}: {tl: Timeline; fadeOutFrom: 
   return (
     <Audio
       src={staticFile(mix.music.file)}
+      trimBefore={Math.round((mix.music.lead ?? 0) * 30)}
       volume={(f) =>
-        duckedVolume(f, tl, {base: gains.musicDb, duck: LEVELS.duck, attack: 5, release: 14}) *
+        duckedVolume(f, tl, {base: gains.musicDb, duck: LEVELS.duck, attack: 8, release: 24, bridge: 36}) *
         interpolate(f, [0, 8], [0, 1], {extrapolateRight: 'clamp'}) *
         interpolate(f, [fadeOutFrom, fadeOutTo], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})
       }

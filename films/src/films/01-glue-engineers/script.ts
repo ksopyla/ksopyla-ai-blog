@@ -11,20 +11,22 @@ export const script: FilmScript = {
   title: 'Alignment is the new moat.',
   // "George": warm, mature British storyteller; the voice of the earlier blog explainers
   voice: {voiceId: 'JBFqnCBsd6RMkjVDRZzb', model: 'eleven_v4'},
+  // one continuous read, so the intonation flows from line to line; gaps below are extra silence on top
+  take: 'single',
   aliases: {},
   lines: [
-    {id: 'hook', text: '[softly] Nobody sees the person who connects the dots.', gap: 0.5},
-    {id: 'role', text: 'When management pulled me away from the code, that became my work.', gap: 0.7},
-    {id: 'dots', text: 'Product requirements. The architecture vision. The gaps between teams.', gap: 0.35},
-    {id: 'api', text: 'Two teams read the same API differently. I point it out.', gap: 0.6},
-    {id: 'fix', text: 'They fix it... and my part stays hidden.', gap: 0.45},
-    {id: 'felt', text: '[quietly] For a while, I felt less valuable.', gap: 0.8},
-    {id: 'quote', text: "Then I heard Netflix's product and technology chief say: we need more systems thinkers in a world with AI.", gap: 1.1},
-    {id: 'moat', text: 'With AI agents, code is no longer the moat.', gap: 0.9},
-    {id: 'align', text: '[warmly] Alignment is.', gap: 0.35},
-    {id: 'matters', text: 'If you do this unnoticed work today... it matters.', gap: 1.2},
-    {id: 'org', text: 'Your organization needs more people like you.', gap: 0.5},
-    {id: 'cta', text: 'The full story is on my blog.', gap: 0.8},
+    {id: 'hook', text: '[softly] Nobody sees the person who connects the dots.', gap: 0.3},
+    {id: 'role', text: 'When management pulled me away from the code, that became my work.'},
+    {id: 'dots', text: 'Product requirements. The architecture vision. The gaps between teams.'},
+    {id: 'api', text: 'Two teams read the same API differently. I point it out.'},
+    {id: 'fix', text: 'They fix it... and my part stays hidden.'},
+    {id: 'felt', text: '[quietly] For a while, I felt less valuable.', gap: 0.2},
+    {id: 'quote', text: "Then I heard Netflix's product and technology chief say: we need more systems thinkers in a world with AI.", gap: 0.4},
+    {id: 'moat', text: 'With AI agents, code is no longer the moat.', gap: 0.3},
+    {id: 'align', text: '[warmly] Alignment is.'},
+    {id: 'matters', text: 'If you do this unnoticed work today... it matters.', gap: 0.5},
+    {id: 'org', text: 'Your organization needs more people like you.', gap: 0.45},
+    {id: 'cta', text: 'The full story is on my blog.', gap: 0.5},
   ],
   tail: 3.2,
   sounds: {
@@ -37,6 +39,6 @@ export const script: FilmScript = {
   },
   music: {
     prompt:
-      'Slow, reflective cinematic underscore: warm felt piano and soft string pads over a low airy synth drone. Sparse and intimate for the first half, a little melancholic, then gently building to a hopeful, glowing swell at about two thirds, and resolving softly on a warm major chord at the very end. 66 BPM, instrumental, no drums, light bass.',
+      'Slow, reflective cinematic underscore that begins immediately with a soft sustained string pad (no silence and no hit at the start): warm felt piano over soft strings and a low airy synth drone. Even, gentle dynamics throughout, only slow swells, no sudden entries, no drums, no percussive accents. Intimate and a little melancholic for the first half, then slowly building to a hopeful, glowing swell at about two thirds, resolving softly on a warm major chord at the very end. 66 BPM, instrumental, light bass.',
   },
 };

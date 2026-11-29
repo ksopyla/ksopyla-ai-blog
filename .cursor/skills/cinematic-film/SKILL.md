@@ -61,6 +61,20 @@ Learned from research of practitioner guides (Nov 2026) and the first film:
 - **Quotes are typographic moments:** the quoted words appear one by one with the voice, under the speaker's name and organization.
 - **The payoff must be the brightest, widest moment** of the film, with a light leak and the sound swell landing on the word.
 
+## Sound that flows (learned on film 01)
+
+Krzysztof heard "pauses and strange transitions" in the first cut. The audit found three causes; the kit now prevents all three:
+
+- **One take, not twelve.** Per-line TTS resets the intonation on every line, and script gaps stacked on each clip's own silence gave 0.6-1.8 s holes. Use `take: 'single'` in `script.ts`: the whole narration is one request, cut into lines at the middle of each pause, all segments at one gain. `gap` then means *extra* silence on top of the voice's own pause: 0 by default, 0.2-0.5 s only at the turns.
+- **Music that never jumps.** ElevenLabs music can open with a second of silence and has sudden instrument entries. `music.json` stores the silent `lead`, which playback skips. `music.ts` writes a `.level.mp3` through a slow `dynaudnorm`. The prompt asks for an immediate soft pad, even dynamics and no hits.
+- **No pumping.** Ducking holds across pauses shorter than 36 frames (`bridge`), with an 8-frame attack, a 24-frame release and −8 dB, so the bed doesn't surge in every breath.
+- **Audit before handing over.** Measure the silence before each line, the music's 1-second RMS for jumps over 8 dB, and the final mix's 0.5-second RMS for dropouts. The audit script lives in the session scratchpad; recreate it from this description if needed.
+- **Timing guards.** A faster take can push two beats past each other. Wrap every keyframe track in `ordered()`. The kit's `ease()` turns a reversed window into a one-frame step instead of crashing the render.
+
+## Choosing the narrator
+
+Audition 10-12 English library voices (`GET /v1/shared-voices`, filtered for male narrative and conversational voices, sorted by usage) on the same 3-4 key lines of the film with `eleven_v4`. Normalise each to −18 LUFS, join them into one reel with 1.5 s pauses (`out/auditions/reel.mp3`), and let Krzysztof choose by ear. Pitch range and pace barely separated the candidates (13-18 semitones, 3.9-4.7 words/s), so the measurements only screen out flat or rushed voices.
+
 ## Upgrades worth testing
 
 - **AI video plates** for the hook and the payoff (image-to-video from the same key art, one slow move per shot). Canva's best video model needs a paid plan; Kling 3.0 via the fal MCP is the value pick if he signs up. Only worth it if stills plus camera moves fail the blind review.

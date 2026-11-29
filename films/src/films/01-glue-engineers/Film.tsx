@@ -120,12 +120,22 @@ const beatsOf = (tl: Timeline) => {
 };
 type Beats = ReturnType<typeof beatsOf>;
 
+/** Keyframes in time order: a faster voice take can squeeze two beats past each other; keep each key after the last. */
+const ordered = <T extends [number, ...unknown[]]>(track: T[]): T[] => {
+  let last = -Infinity;
+  return track.map((k) => {
+    const f = Math.max(k[0], last + 1);
+    last = f;
+    return [f, ...k.slice(1)] as T;
+  });
+};
+
 /** How far each thread is drawn (0..1): they shoot out from the hands on "connects", staggered. */
 const drawn = (frame: number, b: Beats, i: number) => ease(frame, [b.connects + i * 4, b.connects + i * 4 + 22], [0, 1]);
 
 /** Overall brightness of the gold threads. */
 const threadLevel = (frame: number, b: Beats) =>
-  keys(frame, [
+  keys(frame, ordered([
     [b.connects, 1],
     [b.role + 10, 0.55],
     [b.hidden, 0.55],
@@ -135,7 +145,7 @@ const threadLevel = (frame: number, b: Beats) =>
     [b.align - 2, 0.22],
     [b.align + 8, 1.5, EASE.out],
     [b.align + 50, 1.05],
-  ]);
+  ]));
 
 /** Extra glow on one thread while its phrase is spoken. */
 const pulseOf = (frame: number, b: Beats, i: number) => {
@@ -145,7 +155,7 @@ const pulseOf = (frame: number, b: Beats, i: number) => {
 
 /** Colour and light of the world: 1 normal, lower = drained (felt), higher = lit (align). */
 const worldLight = (frame: number, b: Beats) =>
-  keys(frame, [
+  keys(frame, ordered([
     [0, 0.85],
     [b.hidden + 20, 0.85],
     [b.feltEnd, 0.5],
@@ -153,12 +163,12 @@ const worldLight = (frame: number, b: Beats) =>
     [b.align - 2, 0.62],
     [b.align + 12, 1.18, EASE.out],
     [b.align + 60, 1.05],
-  ]);
+  ]));
 
 const camKeysOf = (b: Beats): ([number, Shot] | [number, Shot, (t: number) => number])[] => {
   const close = {x: FIGURE.x, y: FIGURE.y + 20, zoom: 2.05};
   const wide = {x: 1010, y: 1220, zoom: 0.62};
-  return [
+  return ordered([
     [0, close],
     [b.connects, {...close, zoom: 2.25}, EASE.linear],
     [b.roleEnd + 6, {x: 1005, y: 1150, zoom: 0.68}],
@@ -176,7 +186,7 @@ const camKeysOf = (b: Beats): ([number, Shot] | [number, Shot, (t: number) => nu
     [b.matters + 14, {x: FIGURE.x, y: FIGURE.y + 70, zoom: 1.75}],
     [b.orgEnd + 10, wide],
     [b.end, {x: 1010, y: 1060, zoom: 0.5}, EASE.linear],
-  ];
+  ]);
 };
 
 // ---- pieces ----
@@ -280,12 +290,12 @@ const Discrepancy = ({frame, b}: {frame: number; b: Beats}) => {
   const [bx, by] = anchorOf(ISLANDS[2], frame);
   const top: [number, number] = [ax - 10, ay + 260];
   const bot: [number, number] = [bx + 10, by - 30];
-  const apart = keys(frame, [
+  const apart = keys(frame, ordered([
     [b.api, 14],
     [b.differently + 6, 34],
     [b.fix, 34],
     [b.fix + 16, 0, EASE.out],
-  ]);
+  ]));
   const jitter = (k: number) => wobble(frame, 2.4, apart * 0.45, `j${k}`);
   const strand = (dx: number, col: string, k: number) => {
     const pts: string[] = [];
@@ -369,7 +379,7 @@ const World = ({frame, b, shot, prev, format}: {frame: number; b: Beats | null; 
   const light = b ? worldLight(frame, b) : 1.05;
   const level = b ? threadLevel(frame, b) : 1.05;
   const figureGlow = b
-    ? keys(frame, [
+    ? keys(frame, ordered([
         [0, 0.7],
         [b.connects, 0.95],
         [b.hidden + 30, 0.3],
@@ -377,7 +387,7 @@ const World = ({frame, b, shot, prev, format}: {frame: number; b: Beats | null; 
         [b.align + 10, 1.1, EASE.out],
         [b.mattersFrom, 0.9],
         [b.matters + 10, 1.15],
-      ])
+      ]))
     : 1;
   return (
     <Camera shot={shot} prev={prev} format={format}>
@@ -418,7 +428,7 @@ const serif = theme.fonts.serif;
 const QuoteCard = ({frame, tl, b, format}: {frame: number; tl: Timeline; b: Beats; format: FormatId}) => {
   if (frame < b.quote - 4 || frame > b.moatFrom + 6) return null;
   const {width: W} = FORMATS[format];
-  const out = ease(frame, [b.quoteEnd + 24, b.moatFrom + 4], [1, 0], EASE.inOut);
+  const out = ease(frame, [Math.min(b.quoteEnd + 24, b.moatFrom - 10), b.moatFrom + 4], [1, 0], EASE.inOut);
   const words = tl.line('quote').words;
   const startIdx = words.findIndex((w) => w.from === b.we);
   const quoted = words.slice(startIdx);

@@ -19,9 +19,9 @@ const SNAPPY: Partial<SpringConfig> = {damping: 11, stiffness: 180, mass: 0.7};
 export const springAt = (frame: number, from: number, fps: number, cfg: Partial<SpringConfig> = SNAPPY) =>
   frame < from ? 0 : spring({frame: frame - from, fps, config: cfg});
 
-/** Clamped interpolation between two frames, ease-out by default. */
+/** Clamped interpolation between two frames, ease-out by default. A window squeezed shut by a faster voice take becomes a 1-frame step. */
 export const ease = (frame: number, [f0, f1]: [number, number], [v0, v1]: [number, number], easing = EASE.out) =>
-  interpolate(frame, [f0, f1], [v0, v1], {easing, extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  interpolate(frame, [f0, Math.max(f1, f0 + 1)], [v0, v1], {easing, extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 
 /** Keyframe track [[frame, value, easing-into-this-key?], ...], held before the first and after the last key. */
 export const keys = (frame: number, track: ([number, number] | [number, number, (t: number) => number])[]) => {
@@ -64,10 +64,19 @@ export const blinkAt = (frame: number, seed: number) => {
 
 const db = (x: number) => 10 ** (x / 20);
 
-/** Music gain: `base` dB, ducked `duck` dB while the narrator speaks, with attack before and release after. */
-export const duckedVolume = (frame: number, tl: Timeline, {base = -18, duck = -13, attack = 4, release = 12} = {}) => {
-  let env = 0;
+/**
+ * Music gain: `base` dB, ducked `duck` dB while the narrator speaks, with attack before and release after.
+ * Pauses shorter than `bridge` frames stay ducked, so the bed doesn't surge up in every breath between lines.
+ */
+export const duckedVolume = (frame: number, tl: Timeline, {base = -18, duck = -13, attack = 4, release = 12, bridge = 0} = {}) => {
+  const spans: {from: number; to: number}[] = [];
   for (const l of tl.lines) {
+    const last = spans[spans.length - 1];
+    if (last && l.from - last.to < bridge) last.to = l.to;
+    else spans.push({from: l.from, to: l.to});
+  }
+  let env = 0;
+  for (const l of spans) {
     const up = interpolate(frame, [l.from - attack, l.from], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
     const down = interpolate(frame, [l.to, l.to + release], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
     env = Math.max(env, Math.min(up, down));
