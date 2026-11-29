@@ -9,8 +9,8 @@ import type {FilmScript} from '../../kit/script';
 export const script: FilmScript = {
   id: '01-glue-engineers',
   title: 'Alignment is the new moat.',
-  // "George": warm, mature British storyteller; the voice of the earlier blog explainers
-  voice: {voiceId: 'JBFqnCBsd6RMkjVDRZzb', model: 'eleven_v4'},
+  // "Wojciech": Polish storyteller reading English; chosen by Krzysztof from the 12-voice audition (Nov 2026)
+  voice: {voiceId: 'h83JI5fjWWu9AOKOVRYh', model: 'eleven_v4'},
   // one continuous read, so the intonation flows from line to line; gaps below are extra silence on top
   take: 'single',
   aliases: {},
