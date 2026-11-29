@@ -4,7 +4,10 @@ platform: linkedin
 use: "Paste as the first comment right after posting, because the post points to it."
 ---
 
-A few months later, Google Research gave the same answer. Yossi Matias, head of Google Research, described the colleagues he looks for: people who connect disciplines, ask the right questions and judge the trade-offs. The host, Sinéad Bovell, summed it up: "that's a systems thinker."
+"Being Glue" by Tanya Reilly, on the work that keeps teams together and why it rarely gets people promoted:
+https://www.noidea.dog/glue
+
+A few months after the Netflix interview, Google Research gave the same answer. Yossi Matias, head of Google Research, described the colleagues he looks for: people who connect disciplines, ask the right questions and judge the trade-offs. The host, Sinéad Bovell, summed it up: "that's a systems thinker."
 https://www.youtube.com/watch?v=FlOufV3hZFo
 
 My thoughts, with the six signals I use to spot systems thinkers, what leaders can do to grow them, and three habits that help an engineer become one:

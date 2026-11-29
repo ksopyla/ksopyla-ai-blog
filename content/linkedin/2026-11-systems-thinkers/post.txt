@@ -1,24 +1,26 @@
-"We need more systems thinkers in a world with AI."
+Have you heard of systems thinkers, or glue engineers? If not, start reading about them. They are the people your organization needs most in a world with AI.
 
-This one quote from the interview with Elizabeth Stone, Netflix's Chief Product and Technology Officer, struck me and made me think.
+"We need more systems thinkers in a world with AI," said Elizabeth Stone, Netflix's Chief Product and Technology Officer, in her interview with Lenny Rachitsky.
 
-It made me look at my own work and at my team's. I started to notice, and found a name for, what was happening to me and a few other people in my organization.
+Tanya Reilly described the same people years ago in "Being Glue": the ones who unblock others, review designs for gaps, onboard new hires and keep the team moving in the same direction. Her warning still holds: this work is often judged "not technical enough", and it rarely gets people promoted.
 
-On many days I barely touched the code, afraid of breaking something in the infrastructure, the core architecture or how the parts fit together. I missed coding and pushing to prod, and it made me feel less valuable, even worthless.
+I know that feeling. My management role pulled me away from the code. I missed coding and pushing to prod, and I felt less valuable, even worthless.
 
-I felt my management role had pushed me in a direction where my tech skills didn't matter. After listening to the interview, I realized that people like me have an advantage: we know the business value and the broader context, and thanks to AI we can start shipping.
+The Netflix interview changed how I see it. People who know the business value and the broader context now have an advantage. With AI agents, we can build and ship again, far beyond our own area. Code got cheap. Knowing what is worth building did not.
 
-It doesn't end with me. Thanks to agents, everyone on my team can now build far beyond their own area. My role is to encourage the people with potential to use their skills and grow new ones.
+If you lead a team, start here:
 
-💡 That's what systems thinkers are: not the fastest coders, but people who know one area deeply, understand the business and the other teams, and know what is worth building.
+🔍 Find them. Ask whom other teams call first. My test: if I left them alone for six months, would they know what to build?
 
-🧭 My simple test: if I left them alone for six months, would they know what to build?
+🏆 Credit them, as Reilly says, "not for helping, but for leading". Make their glue work visible in reviews and promotions.
+
+🧭 Give them a north star and focus time, and let them build with agents.
 
 🎧 The interview that started it:
 https://www.youtube.com/watch?v=t0GiTyz4syY
 
-The same answer from Google Research, and my blog post on how to spot and grow these people, are in the first comment.
+"Being Glue", the same answer from Google Research, and my blog post are in the first comment.
 
-Who in your team would pass the six-month test?
+Who is the glue in your team, and do they get credit for it?
 
 #AIEngineering #EngineeringManagement #Leadership
