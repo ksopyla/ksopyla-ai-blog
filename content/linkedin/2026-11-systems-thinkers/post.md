@@ -6,7 +6,7 @@ status: ready
 content_score: 4.0
 related_blog_post: "https://ai.ksopyla.com/posts/systems-thinkers/"
 format: "Author's opening question, Netflix quote and Being Glue, his story of connecting the dots unseen, the positive turn (alignment is the new moat), a call to engineers and leaders. Netflix video in the post; Being Glue, Google Research and the blog post in the first comment."
-visual: "None. Keep the Netflix YouTube link as the only URL in the post, so LinkedIn shows the video preview card."
+visual: "image.jpg (1080x1350, 4:5): a figure on a floating island weaving golden threads between separate glowing team islands. Canva media MAHcUagWpK0. Use it if the post goes out without the video."
 tagging: "Optional: when pasting, type @ to tag Lenny Rachitsky and Elizabeth Stone in the first sentence."
 hook_alternatives: "1) One sentence from a Netflix interview made me ask who I am now. 2) After a Netflix interview, I asked myself three questions about my work with AI. 3) My title has not changed this year, but my role has. A Netflix interview helped me see why."
 paste: "Copy post.txt (plain text, LinkedIn line breaks) rather than this file. Post comment.md right after publishing, because the post already promises it."
@@ -14,7 +14,7 @@ followup: "followup_post.txt is the longer version with four of the signals. Use
 engagement: "Stay online for the first hour and answer every comment with substance: a signal, an example from your teams, or a follow-up question."
 ---
 
-Have you heard of systems thinkers, or glue engineers? If not, start reading about them. They are the people your organization needs most in a world with AI.
+Have you heard of systems thinkers, or glue engineers? They are the people your organization needs most in a world with AI.
 
 "We need more systems thinkers in a world with AI," said Elizabeth Stone, Netflix's Chief Product and Technology Officer, in her interview with Lenny Rachitsky.
 
