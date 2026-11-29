@@ -45,3 +45,8 @@ content/linkedin/*/video/*.mp4
 content/linkedin/*/video/cover*.jpg
 content/linkedin/*/video/audio/
 content/linkedin/*/video/stills*/
+
+# Films (films/): paid ElevenLabs audio, Canva art and renders stay out of git
+films/out/
+!films/public/
+films/public/films/
