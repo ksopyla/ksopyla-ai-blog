@@ -14,7 +14,8 @@ followup: "followup_post.txt is the longer version with four of the signals. Use
 engagement: "Stay online for the first hour and answer every comment with substance: a signal, an example from your teams, or a follow-up question."
 ---
 
-"We need more systems thinkers in a world with AI."
+?? I've change this opening, improve the text, make the rest of the post
+"Have you heard about the systems thinkers or glue engineers? If not, then you should start reading, those people are the ones that your organization need in a world with AI."
 
 This one quote from the interview with Elizabeth Stone, Netflix's Chief Product and Technology Officer, struck me and made me think.
 
