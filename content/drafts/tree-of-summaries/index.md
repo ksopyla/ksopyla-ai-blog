@@ -14,13 +14,13 @@ showReadingTime: true
 In September I ended a post with a problem I could not solve yet: one level of compressed memory was not enough, and a million tokens would need at least two. On 19 December the multi-level version went public. concept-tree-140m-66.1bt is a 141.5M-parameter model that keeps everything it reads as a tree of summaries. It finds a 7-digit number planted four million tokens back, and most of its digits at ten million. It never saw a training row longer than 256k tokens, it reads the 10M-token text on one RTX 3090, and its training cost about $2,040 of cloud time.
 {{< /lead >}}
 
-For [MrCogito](/projects/concept-reasoning/), my open research project on models that compress long text into concepts, this is the biggest step so far: the first model that reaches the 10M-token length I set as the goal and still finds most of the answer there.
+For [MrCogito](/projects/concept-reasoning/), my open research project on models that compress long text into concepts, this is the biggest step so far: the best reader yet at the 10M-token length I set as the goal, with 25 of 28 digits there against 20 for the model before it.
 
 ## From a notebook to a table of contents
 
 The picture I use is a student reading a long book for an exam. Rereading every page for every question is full attention: exact, but its cost grows with the square of the book's length, and at 10 million tokens that is out of reach on my budget. In [September](/posts/memory-that-reads-by-content/) the student kept a notebook, and it found a planted fact at 128k tokens after training on 16k. A coarser notebook, at the density a million tokens would need, failed. Hence the two levels.
 
-In November came the first public MrCogito models, four 141.5M-parameter models that differ only in how they read the far past. The one this model grew from, [concept-memory-140m-11.5bt](https://huggingface.co/Meridian21Lab/concept-memory-140m-11.5bt), keeps one line per group of similar words on every page, and scans every line for every question.
+In November came the first public MrCogito models, four models of about 140M parameters that differ only in how they read the far past. The one this model grew from, [concept-memory-140m-11.5bt](https://huggingface.co/Meridian21Lab/concept-memory-140m-11.5bt), keeps one line per group of similar words on every page, and scans every line for every question.
 
 The new model turns the notebook into a book with a table of contents: page, chapter and part summaries. For each question the student starts at the top, opens the parts and chapters that matter, reads the others as one line each, and rereads the best-matching words in full.
 
@@ -30,7 +30,7 @@ The test is RULER's number needle [[2]](#references): *"One of the special magic
 
 ![Line chart of the planted number's digits found against text length from 64k to 10M tokens. This model with the carry stays at 98 to 100% up to 2M, 86% at 4M and 89% at 10M. The earlier 12.2B-token tree model falls to 64% at 4M with the carry. Qwen3.5-0.8B-Base is near 100% inside its 262k window and falls to 11% at 2M; Qwen3-0.6B-Base falls past its 32k window.](far_read.png "Digits found, by text length. Diamonds: with the carry, explained below.")
 
-Past 256k tokens the model reads window by window, every earlier token still readable through the tree. It gets **56, 55 and 55 of 56 digits** at 512k, 1M and 2M tokens, **48 of 56 at 4M**, and **25 of 28 at 10M**, the whole number in 2 of 4 texts there. At 10M the numbers about 1.3M and 3.9M tokens before the question came back whole; those 6.6M and 9.2M back, with 6 and 5 of their 7 digits. One 10M text takes about 5.6 hours and 20 GB on one RTX 3090.
+Past 256k tokens the model reads window by window, every earlier token still readable through the tree. With the carry, explained below, it gets **56, 55 and 55 of 56 digits** at 512k, 1M and 2M tokens (the whole number in 8, 7 and 7 of 8 texts), **48 of 56 at 4M** (4 of 8 whole), and **25 of 28 at 10M** (2 of 4 whole). At 10M the numbers about 1.3M and 3.9M tokens before the question came back whole; those 6.6M and 9.2M back, with 6 and 5 of their 7 digits. One 10M text takes about 5.6 hours and 20 GB on one RTX 3090.
 
 Qwen3.5-0.8B-Base, 5.3 times this model's size, holds 262k tokens. Inside 256k the two give the whole number equally often, in 89 of 96 texts each. Past its window Qwen reads only its last 262k tokens and gets 31, 15 and 6 of 56 digits at 512k, 1M and 2M. The win is past the window of every model I compared, not inside it.
 
@@ -54,7 +54,7 @@ A block's 64 concepts are grouped again by meaning into 8 nodes. Every level abo
 
 ### The read: one softmax per token
 
-![Diagram of the tree of summaries. Levels from top to bottom: higher levels, level 4 with 8 nodes per 32k tokens, level 3 with 8 per 4k, level 2 with 8 per 512-token block, level 1 with 64 concepts per block. The walk from the top follows a few violet nodes down to their children; grey nodes that are not followed are read as one summary each. Below, the text read so far, with the first 4 tokens and the window at the end in violet and scattered orange marks for up to 512 opened tokens chosen by a scan over every concept. At the bottom, one softmax over three parts: the window word for word, the opened tokens word for word, and one summary entry per branch not followed, with the summary's score formula.](tree_read.png "The read for one token, drawn with 3 children per node (the model uses 8).")
+![Diagram of the tree of summaries. Levels from top to bottom: higher levels, level 4 with 8 nodes per 32k tokens, level 3 with 8 per 4k, level 2 with 8 per 512-token block, level 1 with 64 concepts per block. The walk from the top follows a few violet nodes down to their children; grey nodes that are not followed are read as one summary each. Below, the text read so far, with the first 4 tokens and the window at the end in violet and scattered orange marks for up to 512 opened tokens chosen by a scan over every concept. At the bottom, one softmax over three parts: the window word for word, the opened tokens word for word, and one summary entry per branch not followed, with the summary's score formula.](tree_read.png "The read for one token, drawn with 3 children per node and 5 concepts per block (the model uses 8 and 64, and the walk follows the 64 best nodes per level).")
 
 For each new token the reading layer builds one attention over:
 
@@ -84,11 +84,11 @@ The model was trained from scratch, from short rows to long ones:
 | Cool-down on long documents | 3.5B | 16k, 64k | 4 × L40S, ≈42 h |
 | 256k stage, a quarter short web text | 0.6B | 256k | 4 × L40S, ≈26 h |
 
-The first two rows are the earlier tree model, [concept-tree-140m-12.2bt](https://huggingface.co/Meridian21Lab/concept-tree-140m-12.2bt), released on 5 December for about $390 of cloud time; the rest cost about $1,650. All data comes from public Hugging Face datasets: web text, code and math, plus books, science PDFs, arXiv papers and government documents in the long stages. About 1% of the tokens are constructed rows with planted facts and multi-hop questions. Muon [[6]](#references) trains the weight matrices, AdamW the rest.
+The first two rows are the stages of the earlier tree model, [concept-tree-140m-12.2bt](https://huggingface.co/Meridian21Lab/concept-tree-140m-12.2bt), public on 6 December for about $390 of cloud time. It averages two summary-stage runs; this model continues from one of them. The rest cost about $1,650. All data comes from public Hugging Face datasets: web text, code and math, plus books, science PDFs, arXiv papers and government documents in the long stages. Under 2% of the tokens are constructed rows with planted facts and multi-hop questions. Muon [[6]](#references) trains the weight matrices, AdamW the rest.
 
-**The summaries had to be needed.** Before the summary stage the model never relied on them, because the best 512 tokens were always opened; read alone, they were worse than cutting the far past off. The fix: read two fifths of the training rows through the summaries alone, with nothing opened, and train every weight by plain next-word prediction. The share of the far past's value the summaries keep on their own went from 17% to 35% in the 12.2B model, and to 58% at 64k in this one.
+**The summaries had to be needed.** Before the summary stage the model never relied on them, because the best 512 tokens were always opened; read alone, they were worse than cutting the far past off. The fix: read two fifths of the training rows through the summaries alone, with nothing opened, and train every weight by plain next-word prediction. At 64k, the share of the far past's value the summaries keep on their own went from 17% to 35% in the 12.2B model, and to 58% in this one.
 
-**Continued pre-training needs a cool-down.** At 30B tokens the model scored 47.9% on seven short tests against 45.3% at the start, but its loss on 64k-token documents rose from 2.28 to 3.24 nats per token, and RULER at 16k fell to 0.20. Just 0.35B tokens of long documents brought RULER back to 0.52 and kept the short-test gain. The released model got the full 3.5B-token cool-down.
+**Continued pre-training needs a cool-down.** At 30B tokens the model was 2.5 points better on seven short tests than the published 12.2B model, but its loss on 64k-token documents rose from 2.28 to 3.24 nats per token, and RULER at 16k fell from 0.44 to 0.20. Just 0.35B tokens of long documents brought RULER at 16k back to 0.52 and kept the short-test gain. The released model got the full 3.5B-token cool-down.
 
 **Short text inside long rows.** For the last stage I asked for a quarter of short web text packed into the 256k-token rows, to train the summaries and the language together. The short tests held.
 
@@ -96,7 +96,7 @@ The first two rows are the earlier tree model, [concept-tree-140m-12.2bt](https:
 
 Neither switch needs retraining; each is one line of code after loading the model [[1]](#references).
 
-**The length scale.** Past 256k tokens a query faces more candidates and its attention flattens. The switch multiplies the reading layer's queries by ln N / ln 262,144 for an N-token text: ×1.11 at 1M, ×1.30 at 10M, no change up to 256k. The idea comes from Scalable-Softmax [[3]](#references), here fixed at test time. At 2M it lifted the digits found from 15 to 42 of 56.
+**The length scale.** Past 256k tokens a query faces more candidates and its attention flattens. The switch multiplies the reading layer's queries by ln N / ln 262,144 for an N-token text: ×1.11 at 1M, ×1.30 at 10M, no change up to 256k. The idea comes from Scalable-Softmax [[3]](#references), here fixed at test time. On the 12.2B model at 2M it lifted the digits found from 15 to 42 of 56.
 
 **The carry.** At 4M tokens the first passes of the looped reading layer often opened the planted number, and the later passes lost it to their own choices. With the carry, each later pass also reads the 64 best places every earlier pass opened. It lifts 4M from 29 to 48 digits and from 0 to 4 whole numbers, and costs nothing at shorter lengths. At 10M the model was read only with the carry, so its lead there over the 12.2B model (25 against 20 of 28 digits) comes from training and carry together.
 
@@ -105,7 +105,7 @@ Neither switch needs retraining; each is one line of code after loading the mode
 ![Line chart of bits per byte on the last pages of 55 held-out 64k-token documents against the context given, from 1k to 61k tokens. This model improves steadily and ends at 0.776, level with Granite 4.0 350M and ahead of the earlier 12.2B tree model, Gemma 3 270M and SmolLM2-135M. Qwen3-0.6B-Base at 0.732 and Qwen3.5-0.8B-Base at 0.711 are ahead.](long_docs.png "Long documents: bits per byte by context given. Up is better.")
 
 - **Bigger models read better inside their windows.** Qwen3-0.6B-Base and Qwen3.5-0.8B-Base, 4–5 times the size and with about 550 times the training text where stated, read long documents 0.04–0.06 bits per byte better and score 0.73 and 0.83 on RULER at 8k, against 0.56. Full attention is the ceiling, not the opponent; the point is reaching lengths it cannot afford.
-- **Small samples past 2M:** 8 texts per length up to 4M and 4 at 10M, so a few digits either way is within chance. Earlier stages also trained on planted-fact rows of a similar shape, so the test is not zero-shot.
+- **Small samples past 256k:** 8 texts per length up to 4M and 4 at 10M, so a few digits either way is within chance. Earlier stages also trained on planted-fact rows of a similar shape, so the test is not zero-shot.
 - **It knows less than models trained on more text:** 48.9% on seven short tests, below SmolLM2-135M's checkpoint at 252B tokens (50.5%). It makes things up: continuing "In 1905, Albert Einstein published", it gets special relativity right, then invents a 1907 Nobel Prize.
 - **Hard tasks stay hard:** following a chain of variables in RULER stays near 0, and BABILong is near chance from 16k tokens (both Qwen models from 4k). One training seed.
 - **It does not reason over concepts yet.** The reasoner over the tree (a learned correction to every summary, plus a "plan" vector fed back to the text) is in the code and switched off: the plan cost 0.009–0.023 nats of loss, and the reasoner alone at best tied.

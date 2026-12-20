@@ -39,8 +39,8 @@ The project now builds small language models whose long-range memory is made of 
 | Released | Model | What it showed |
 |---|---|---|
 | 19 Dec 2026 | [concept-tree-140m-66.1bt](https://huggingface.co/Meridian21Lab/concept-tree-140m-66.1bt) | Finds a planted number 4M tokens back and most of its digits at 10M, trained on rows of at most 256k tokens; reads long documents as well as Granite 4.0 350M |
-| 5 Dec 2026 | [concept-tree-140m-12.2bt](https://huggingface.co/Meridian21Lab/concept-tree-140m-12.2bt) | The first tree of summaries: most digits of a planted number at 2M tokens |
-| 18 Nov 2026 | [concept-memory-140m-11.5bt](https://huggingface.co/Meridian21Lab/concept-memory-140m-11.5bt) and three siblings | Four 141.5M-parameter models on the same 11.5B tokens, differing only in how they read the far past |
+| 6 Dec 2026 | [concept-tree-140m-12.2bt](https://huggingface.co/Meridian21Lab/concept-tree-140m-12.2bt) | The first tree of summaries: most digits of a planted number at 2M tokens |
+| 18 Nov 2026 | [concept-memory-140m-11.5bt](https://huggingface.co/Meridian21Lab/concept-memory-140m-11.5bt), [topic-index-140m-11.5bt](https://huggingface.co/Meridian21Lab/topic-index-140m-11.5bt), [catalogue-150m-11.5bt](https://huggingface.co/Meridian21Lab/catalogue-150m-11.5bt), [full-attention-140m-11.5bt](https://huggingface.co/Meridian21Lab/full-attention-140m-11.5bt) | Four models of about 140M parameters on the same 11.5B tokens, differing only in how they read the far past |
 
 The latest model keeps everything it reads as a **tree of summaries**: each 512-token block is filed into 64 concepts, and the concepts are summarised again at every level above, like a table of contents. For every next word, one reading layer walks the tree from the top, follows the branches that matter, reads every other branch as one summary, and reopens the best-matching earlier tokens word for word. It has 141.5M parameters and was trained on 66.1B tokens of public data for about $2,040 of cloud time. How it is built and trained: [A Tree of Summaries](/posts/tree-of-summaries/).
 
@@ -83,7 +83,7 @@ The goal has not changed: a model that compresses long text into concepts and re
 
 ## Phase 1: The Concept Encoder (to April 2026)
 
-The first design was a concept-bottleneck encoder:
+The first design was a concept-bottleneck encoder with learned concept tokens. It is not the current design; that is the tree of summaries above, described in [A Tree of Summaries](/posts/tree-of-summaries/).
 
 ```
 Input text (N tokens)
@@ -221,7 +221,7 @@ In addition to WandB, I maintain a `master_experiment_log.md` in the repo with h
 **"Why not just fine-tune an existing model?"**
 Because the research question is about the architecture, not the task. I want to know whether concept bottlenecks can work as the primary representation, not whether I can get good STS-B scores (there are easier ways).
 
-**"Why so small? 141.5M parameters is tiny."**
+**"Why so small? About 140M parameters is tiny."**
 Deliberately. A small model lets a solo researcher train from scratch on a budget and test one idea at a time: the four November models differ only in how they read the far past. If the memory design does not work at this size, more parameters will not fix it. Phase 1 went further still, at 21M.
 
 **"What happened to concept collapse?"**
@@ -254,8 +254,8 @@ The repo is public and MIT-licensed. I am not actively seeking contributors yet 
 
 - **2026-12-20** — concept-tree-140m-66.1bt read at 10M tokens: 25 of 28 digits of a planted number, the whole number in 2 of 4 texts. Write-up: [A Tree of Summaries](/posts/tree-of-summaries/).
 - **2026-12-19** — Released [concept-tree-140m-66.1bt](https://huggingface.co/Meridian21Lab/concept-tree-140m-66.1bt): a planted number found 4M tokens back.
-- **2026-12-05** — Released [concept-tree-140m-12.2bt](https://huggingface.co/Meridian21Lab/concept-tree-140m-12.2bt), the first tree-of-summaries model.
-- **2026-11-18** — First public models: four 141.5M-parameter models on the same 11.5B tokens, differing only in how they read the far past.
+- **2026-12-06** — Released [concept-tree-140m-12.2bt](https://huggingface.co/Meridian21Lab/concept-tree-140m-12.2bt), the first tree-of-summaries model.
+- **2026-11-18** — First public models: four models of about 140M parameters on the same 11.5B tokens, differing only in how they read the far past.
 - **2026-09-28** — Published [A Memory That Reads by Content](/posts/memory-that-reads-by-content/): memory cells that find a planted fact at 128k tokens after training on 16k.
 - **2026-04-26** — Renamed to **Concept Reasoning Model**. The encoder is one component of the larger reasoning architecture, and "reasoning" — not "encoding" — is what I am ultimately trying to make work. Phase 2 begins under an agentic auto-research operating model.
 - **2026-04-12** — Phase 1 closed out. All experiments hit concept collapse; the diagnostic work pointed at the training objective rather than the architecture.
