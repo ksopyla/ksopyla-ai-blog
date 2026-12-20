@@ -77,7 +77,8 @@ The goal has not changed: a model that compresses long text into concepts and re
 
 1. **Reasoning over concepts.** Switch on the reasoner over the tree and make it earn its place. A 0.5B tree model trained from scratch with reasoning data is the next model on this line.
 2. **The full 10M tokens.** Training rows longer than 256k, so the farthest planted numbers come back whole, and a bounded search (an index over the concepts' keys), so the cost per token stops growing with the text.
-3. **Other modalities, later.** Image and then audio adapters into the same concept space, once the text core reasons well. The original end goal, an audio conversational model, sits here.
+3. **Agents that pass concepts, not text.** Copies of the model that exchange concept vectors instead of text, once the concept space is stable and reasons well.
+4. **Other modalities, later.** Image and then audio adapters into the same concept space, once the text core reasons well. The original end goal, an audio conversational model, sits here.
 
 ---
 
@@ -225,7 +226,7 @@ Because the research question is about the architecture, not the task. I want to
 Deliberately. A small model lets a solo researcher train from scratch on a budget and test one idea at a time: the four November models differ only in how they read the far past. If the memory design does not work at this size, more parameters will not fix it. Phase 1 went further still, at 21M.
 
 **"What happened to concept collapse?"**
-Phase 1 never solved it head-on. In the current models a concept is a group of similar tokens, formed by a balanced k-means over the reading layer's keys, and the model is trained only by next-word prediction, with the concepts as a memory it has to read. The Phase 1 failure modes came from reconstruction objectives, which these models do not use.
+Phase 1 never solved it head-on. Its diagnosis pointed at its training objectives, reconstruction through a bottleneck above all, and the current models use none of them. Their concepts are not learned vectors that can collapse: they are balanced groups of the model's own tokens (each 512-token block split into 64 groups of about 8 tokens), and every weight trains by next-word prediction.
 
 **"How much time do you spend on this?"**
 Evenings and weekends, with occasional stretches of deeper focus. This is a side project alongside my full-time work as an AI R&D manager at Pearson. I estimate 10-15 hours per week on average, with significant variance.
