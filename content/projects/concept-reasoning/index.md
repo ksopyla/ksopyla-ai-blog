@@ -1,12 +1,12 @@
 ---
 title: "MrCogito — Concept Reasoning Model"
-description: "An open research project on concept-bottleneck models: compressing sequences into dense concept embeddings, reasoning in concept space, and — eventually — generating speech from those same concepts."
-summary: "Open research on concept-bottleneck transformers. ~21M parameters, deliberate. Phase 2 runs through an agentic auto-research loop."
+description: "An open research project on small language models that compress long text into concepts and read them back by content, aiming at about 10M tokens of context and, next, reasoning over the concepts."
+summary: "Open research on small language models that compress long text into concepts and read it back by content. Public models on Hugging Face."
 date: 2026-02-15
-lastmod: 2026-04-26
+lastmod: 2026-12-20
 weight: 10
 draft: false
-tags: ["AI research", "Concept Reasoning", "Concept Encoder", "MrCogito", "Latent Reasoning"]
+tags: ["AI research", "Concept Reasoning", "Concept Encoder", "MrCogito", "Latent Reasoning", "Long Context"]
 categories: ["AI research"]
 featureAlt: "Concept reasoning architecture diagram showing input tokens compressed into concept tokens via cross-attention, then refined through recursive reasoning"
 icon: "🧠"
@@ -24,8 +24,27 @@ MrCogito is my open research project exploring this question. It is a solo effor
 The name comes from the poem *"Mr. Cogito"* by Zbigniew Herbert, a figure who thinks carefully, doubts patiently, and keeps going. That felt right for this kind of work.
 
 **Repository:** [github.com/ksopyla/MrCogito](https://github.com/ksopyla/MrCogito)
+**Models:** [huggingface.co/Meridian21Lab](https://huggingface.co/Meridian21Lab)
 **Experiment tracking:** [wandb.ai/ksopyla/MrCogito](https://wandb.ai/ksopyla/MrCogito)
 **Evaluation datasets:** [Cogito Capability Checks](/projects/cogito-capability-datasets/), long-context tests for small models
+
+---
+
+## Where It Stands Now
+
+*Updated December 2026.*
+
+The project now builds small language models whose long-range memory is made of concepts: groups of similar tokens, summarised and read back by content. The models are public on Hugging Face under [Meridian21Lab](https://huggingface.co/Meridian21Lab), with weights, code and raw results:
+
+| Released | Model | What it showed |
+|---|---|---|
+| 19 Dec 2026 | [concept-tree-140m-66.1bt](https://huggingface.co/Meridian21Lab/concept-tree-140m-66.1bt) | Finds a planted number 4M tokens back and most of its digits at 10M, trained on rows of at most 256k tokens; reads long documents as well as Granite 4.0 350M |
+| 5 Dec 2026 | [concept-tree-140m-12.2bt](https://huggingface.co/Meridian21Lab/concept-tree-140m-12.2bt) | The first tree of summaries: most digits of a planted number at 2M tokens |
+| 18 Nov 2026 | [concept-memory-140m-11.5bt](https://huggingface.co/Meridian21Lab/concept-memory-140m-11.5bt) and three siblings | Four 141.5M-parameter models on the same 11.5B tokens, differing only in how they read the far past |
+
+The latest model keeps everything it reads as a **tree of summaries**: each 512-token block is filed into 64 concepts, and the concepts are summarised again at every level above, like a table of contents. For every next word, one reading layer walks the tree from the top, follows the branches that matter, reads every other branch as one summary, and reopens the best-matching earlier tokens word for word. It has 141.5M parameters and was trained on 66.1B tokens of public data for about $2,040 of cloud time. How it is built and trained: [A Tree of Summaries](/posts/tree-of-summaries/).
+
+What it does not do yet is reason over the concepts. The reasoning module over the tree is built and switched off in these releases, because in tests it did not improve on the plain read.
 
 ---
 
@@ -52,7 +71,19 @@ The bet is straightforward: if I can make the concept bottleneck carry real sema
 
 ---
 
-## The Core Architecture
+## Where It Is Going
+
+The goal has not changed: a model that compresses long text into concepts and reasons over them, with about **10 million tokens** of context. The next steps:
+
+1. **Reasoning over concepts.** Switch on the reasoner over the tree and make it earn its place. A 0.5B tree model trained from scratch with reasoning data is the next model on this line.
+2. **The full 10M tokens.** Training rows longer than 256k, so the farthest planted numbers come back whole, and a bounded search (an index over the concepts' keys), so the cost per token stops growing with the text.
+3. **Other modalities, later.** Image and then audio adapters into the same concept space, once the text core reasons well. The original end goal, an audio conversational model, sits here.
+
+---
+
+## Phase 1: The Concept Encoder (to April 2026)
+
+The first design was a concept-bottleneck encoder:
 
 ```
 Input text (N tokens)
@@ -72,41 +103,9 @@ The encoder uses cross-attention between a small set of learned concept tokens (
 
 At 1M tokens, full self-attention is impossible on any current hardware. Concept attention with C=8K remains tractable — while forcing the model to produce increasingly abstract, semantic representations.
 
-The current model is small by design: **~21M parameters** in the Micro-2 configuration. This is deliberate. I want to prove the architecture works before scaling, not prove that enough parameters can brute-force any objective.
+The Phase 1 model was small by design, **~21M parameters** in the Micro-2 configuration: I wanted to prove the architecture works before scaling, not prove that enough parameters can brute-force any objective. The plan of that time had six gated phases, from proving that the bottleneck captures meaning (STS-B above 0.70) through generation, instruction tuning and recursive reasoning to an audio model.
 
----
-
-## The End Vision
-
-The long-term goal is an **audio conversational and reasoning model** grounded in a concept bottleneck:
-
-```
-User speech (mel-spectrogram)
-  → Audio adapter: maps audio features into concept space
-  → Reasoning: recursive concept refinement (shared weights with text)
-  → Audio decoder (Talker): generates speech tokens from concepts
-```
-
-Text and audio would share the same concept space and the same reasoning module. The only modality-specific parts are the adapter and the decoder.
-
-This vision has six phases, each gated by concrete success criteria:
-
-| Phase | What | Gate |
-|---|---|---|
-| 1 | Prove concept bottleneck captures semantics | STS-B > 0.70, concept rank > 64/128 |
-| 2 | Stronger representations, data scaling, architecture variants | STS-B > 0.75, prefix loss < 3.0 |
-| 3 | Full text generation from concepts | Coherent multi-sentence output |
-| 4 | Instruction fine-tuning (SFT) | AlpacaEval, MT-Bench |
-| 5 | Recursive reasoning, test-time compute scaling | K=12 beats K=6 on reasoning benchmarks |
-| 6 | Audio modality (Concept-Talker) | Speech-to-concept-to-speech working |
-
-**Current state (April 2026):** Phase 1 ran into concept collapse (128 concepts collapsing to ~5-20 effective dimensions) across every objective I tried — combined losses, diffusion reconstruction, prefix generation. None of them solved the core problem alone, but each one taught me something specific about *why* collapse happens.
-
-Phase 2 changes the operating model rather than the goal: **agentic auto-research**. Instead of running experiments by hand, I am building agents that read the experiment log, propose the next ablation, kick off the training run on the GPU clusters, write up the results, and update the research log. The bet is that a solo researcher with limited evening hours can cover more of the architecture and hyperparameter space if the boring parts of the loop run while they sleep.
-
----
-
-## What I Have Learned So Far
+**Where Phase 1 ended (April 2026):** Phase 1 ran into concept collapse (128 concepts collapsing to ~5-20 effective dimensions) across every objective I tried — combined losses, diffusion reconstruction, prefix generation. None of them solved the core problem alone, but each one taught me something specific about *why* collapse happens.
 
 ### The Concept Collapse Problem
 
@@ -131,7 +130,7 @@ I document failures because I think they are as instructive as successes.
 
 **The root insight:** Self-reconstruction (feed in X, reconstruct X) teaches the model to build a positional hash function, not to extract semantics. The decoder needs to generate content the encoder never saw. This is the SODA principle (Hudson et al., 2024).
 
-### What I Believe Now
+### What I Concluded Then
 
 - Self-reconstruction through a bottleneck optimizes the wrong information path
 - Prefix-conditioned generation (encode prefix, decode suffix) is the most promising current direction
@@ -141,11 +140,19 @@ I document failures because I think they are as instructive as successes.
 
 A fuller account of this diagnostic journey: [Quicker Failures Lead to Better Questions](/posts/quicker-failures-better-questions/).
 
+### What Came After
+
+Phase 1 never solved collapse head-on. The work moved to the memory side of the vision: concepts as a compressed memory that a language model must read to predict the next word. [Auto-Research Can Run the Experiments. It Cannot Have the Idea.](/posts/auto-research-and-human-ideas/) and [A Memory That Reads by Content](/posts/memory-that-reads-by-content/) (September 2026) tell that part; the released models above are where it led.
+
 ---
 
 ## Research Workflow and Tools
 
 This section is for people curious about the practical side: how a solo researcher runs a multi-track research project with limited compute, AI-assisted development, and remote GPU clusters.
+
+### Agentic Auto-Research
+
+Since Phase 2 the project runs as **agentic auto-research**. Instead of running experiments by hand, I use agents that read the experiment log, propose the next run, start the training, write up the results and update the research log. I set the goals, the budgets and the ideas. The bet is that a solo researcher with limited evening hours can cover more of the architecture and hyperparameter space if the boring parts of the loop run while they sleep.
 
 ### Cursor as the Research IDE
 
@@ -192,10 +199,11 @@ A typical sequence:
 | Local | RTX 3080 laptop (10 GB VRAM) | Smoke tests, quick experiments, debugging |
 | **Polonez** | 4× RTX 3090 (24 GB each) | Primary training cluster — multi-GPU runs |
 | **Odra** | 3× RTX 3090 (24 GB each) | Secondary cluster, parallel experiments |
+| AWS spot | 4 × NVIDIA L40S (48 GB each) | Pre-training of the public models |
 
 Both clusters are accessible via SSH and run Ubuntu. Training scripts support single-GPU and multi-GPU (via PyTorch DDP) with the same entrypoint.
 
-This is modest hardware by industry standards. But it is enough for Phase 1-2 experiments on the Minipile dataset (0.6B tokens). Data scaling to OpenWebText+Wikipedia will require more careful scheduling across both clusters.
+This is modest hardware by industry standards. It was enough for Phase 1 on the Minipile dataset (0.6B tokens), and the RTX 3090 cards now run the long-context evaluations: a 10M-token read fits on one card. The public models were pre-trained mostly on AWS spot nodes with 4 × NVIDIA L40S; concept-tree-140m-66.1bt took about $2,040 of cloud time.
 
 ### Experiment Tracking
 
@@ -213,11 +221,11 @@ In addition to WandB, I maintain a `master_experiment_log.md` in the repo with h
 **"Why not just fine-tune an existing model?"**
 Because the research question is about the architecture, not the task. I want to know whether concept bottlenecks can work as the primary representation, not whether I can get good STS-B scores (there are easier ways).
 
-**"Why so small? 21M parameters is tiny."**
-Deliberately. If the architecture cannot produce good concepts at 21M, scaling will not fix the fundamental problem. If it can, scaling will make it better. Small models also mean faster iteration and lower compute costs — important for a solo researcher.
+**"Why so small? 141.5M parameters is tiny."**
+Deliberately. A small model lets a solo researcher train from scratch on a budget and test one idea at a time: the four November models differ only in how they read the far past. If the memory design does not work at this size, more parameters will not fix it. Phase 1 went further still, at 21M.
 
-**"What happens if concept collapse cannot be solved?"**
-I have a fallback path (Slot Attention) and a pivot option (decoder-only with concept conditioning). But I believe the current diagnostic work points to solvable problems — wrong training objective, not wrong architecture.
+**"What happened to concept collapse?"**
+Phase 1 never solved it head-on. In the current models a concept is a group of similar tokens, formed by a balanced k-means over the reading layer's keys, and the model is trained only by next-word prediction, with the concepts as a memory it has to read. The Phase 1 failure modes came from reconstruction objectives, which these models do not use.
 
 **"How much time do you spend on this?"**
 Evenings and weekends, with occasional stretches of deeper focus. This is a side project alongside my full-time work as an AI R&D manager at Pearson. I estimate 10-15 hours per week on average, with significant variance.
@@ -244,6 +252,11 @@ The repo is public and MIT-licensed. I am not actively seeking contributors yet 
 
 ## Updates
 
+- **2026-12-20** — concept-tree-140m-66.1bt read at 10M tokens: 25 of 28 digits of a planted number, the whole number in 2 of 4 texts. Write-up: [A Tree of Summaries](/posts/tree-of-summaries/).
+- **2026-12-19** — Released [concept-tree-140m-66.1bt](https://huggingface.co/Meridian21Lab/concept-tree-140m-66.1bt): a planted number found 4M tokens back.
+- **2026-12-05** — Released [concept-tree-140m-12.2bt](https://huggingface.co/Meridian21Lab/concept-tree-140m-12.2bt), the first tree-of-summaries model.
+- **2026-11-18** — First public models: four 141.5M-parameter models on the same 11.5B tokens, differing only in how they read the far past.
+- **2026-09-28** — Published [A Memory That Reads by Content](/posts/memory-that-reads-by-content/): memory cells that find a planted fact at 128k tokens after training on 16k.
 - **2026-04-26** — Renamed to **Concept Reasoning Model**. The encoder is one component of the larger reasoning architecture, and "reasoning" — not "encoding" — is what I am ultimately trying to make work. Phase 2 begins under an agentic auto-research operating model.
 - **2026-04-12** — Phase 1 closed out. All experiments hit concept collapse; the diagnostic work pointed at the training objective rather than the architecture.
 - **2026-03-08** — Published [Quicker Failures Lead to Better Questions](/posts/quicker-failures-better-questions/): how AI helped me navigate the concept collapse diagnosis and find better research directions.
@@ -257,6 +270,7 @@ The repo is public and MIT-licensed. I am not actively seeking contributors yet 
 The entire project is open source under the MIT license.
 
 - **Code:** [github.com/ksopyla/MrCogito](https://github.com/ksopyla/MrCogito)
+- **Models:** [huggingface.co/Meridian21Lab](https://huggingface.co/Meridian21Lab) (Apache-2.0)
 - **Experiments:** [wandb.ai/ksopyla/MrCogito](https://wandb.ai/ksopyla/MrCogito)
 - **Blog:** [ai.ksopyla.com](https://ai.ksopyla.com)
 
