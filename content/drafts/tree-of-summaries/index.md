@@ -20,7 +20,7 @@ For [MrCogito](/projects/concept-reasoning/), my open research project on models
 
 The picture I use is a student reading a long book for an exam. Rereading every page for every question is full attention: exact, but its cost grows with the square of the book's length, and at 10 million tokens that is out of reach on my budget. In [September](/posts/memory-that-reads-by-content/) the student kept a notebook, and it found a planted fact at 128k tokens after training on 16k. A coarser notebook, at the density a million tokens would need, failed. Hence the two levels.
 
-In November came the first public MrCogito models, four 141.5M-parameter models that differ only in how they read the far past. The best, [concept-memory-140m-11.5bt](https://huggingface.co/Meridian21Lab/concept-memory-140m-11.5bt), keeps one line per group of similar words on every page, and scans every line for every question.
+In November came the first public MrCogito models, four 141.5M-parameter models that differ only in how they read the far past. The one this model grew from, [concept-memory-140m-11.5bt](https://huggingface.co/Meridian21Lab/concept-memory-140m-11.5bt), keeps one line per group of similar words on every page, and scans every line for every question.
 
 The new model turns the notebook into a book with a table of contents: page, chapter and part summaries. For each question the student starts at the top, opens the parts and chapters that matter, reads the others as one line each, and rereads the best-matching words in full.
 
