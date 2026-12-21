@@ -1,16 +1,29 @@
 ---
 title: "A Tree of Summaries: Trained on 256K-Token Rows, Finding a Planted Number 4 Million Tokens Back"
-date: 2026-12-20
-draft: true
+date: 2026-12-21
+draft: false
 description: "A small model that keeps what it reads as a tree of summaries finds a planted number 4 million tokens back, after training on rows of at most 256k tokens for about $2,040 of cloud time."
 tags: ["AI", "MrCogito", "Concept Reasoning", "Long Context", "Memory", "Research", "Open Models"]
 categories: ["AI Research"]
+featureImage: "feature_tree_of_summaries.jpg"
+featureAlt: "Abstract digital art: a wide river of glowing text-like particles gathers into bright clusters that rise into a luminous tree whose branches hold hexagonal nodes, with a thin golden beam running from the top of the tree down to the stream"
 showReadingTime: true
 ---
 
 {{< lead >}}
 In September I ended a post with a problem I could not solve yet: one level of compressed memory was not enough, and a million tokens would need at least two. On 19 December the multi-level version went public. It is a model of 141.5M parameters that keeps everything it reads as a tree of summaries. It finds a 7-digit number planted four million tokens back, and most of its digits at ten million. It never saw a training row longer than 256k tokens, it reads a 10M-token text on one RTX 3090, and its training cost about $2,040 of cloud time.
 {{< /lead >}}
+
+## TL;DR
+
+**What you will learn:**
+
+- Why I build small models that keep long text as compressed concepts, and why the goal is about 10 million tokens on hardware I can afford
+- How a tree of summaries works, explained as a student's book with a table of contents
+- The main result: 48 of 56 digits of a planted number found 4 million tokens back, after training on rows of at most 256k tokens
+- Where it beats a 5 times larger full-attention model (past that model's window) and where it does not (inside it)
+- Three things that went wrong in training, each with a lesson for anyone working on long context
+- What comes next: reasoning over the concepts the tree brings back
 
 ## Why I am building this
 
