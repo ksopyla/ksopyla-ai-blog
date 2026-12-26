@@ -21,7 +21,7 @@ In September I ended a post with a problem I could not solve yet: one level of c
 - Why I build small models that keep long text as compressed concepts, and why the goal is about 10 million tokens on hardware I can afford
 - How a tree of summaries works, explained as a student's book with a table of contents
 - The main result: 48 of 56 digits of a planted number found 4 million tokens back, after training on rows of at most 256k tokens
-- Where it beats a 5 times larger full-attention model (past that model's window) and where it does not (inside it)
+- Where it beats a model 5 times its size (past that model's window) and where it does not (inside it)
 - Three things that went wrong in training, each with a lesson for anyone working on long context
 - What comes next: reasoning over the concepts the tree brings back
 
@@ -45,13 +45,13 @@ The new model turns the notebook into a book with a table of contents: summaries
 
 The test is RULER's number needle [[2]](#references). The sentence *"One of the special magic numbers for &lt;word&gt; is: &lt;7 digits&gt;."* is hidden in held-out books, papers and reports joined to the asked length, and the question comes at the end. I score each digit: the model's best guess for it, given the right digits before it. Guessing gets about 6 of 56.
 
-![Line chart of the planted number's digits found against text length from 64k to 10M tokens. This model with the carry stays at 98 to 100% up to 2M, 86% at 4M and 89% at 10M. The earlier 12.2B-token tree model falls to 64% at 4M with the carry. Qwen3.5-0.8B-Base is near 100% inside its 262k window and falls to 11% at 2M; Qwen3-0.6B-Base falls past its 32k window.](far_read.png "Digits found, by text length. Diamonds: with the carry.")
+![Line chart of the planted number's digits found against text length from 64k to 10M tokens. This model with the carry stays at 98 to 100% from 512k to 2M, 86% at 4M and 89% at 10M. The earlier 12.2B-token tree model falls to 64% at 4M with the carry. Qwen3.5-0.8B-Base is near 100% inside its 262k window and falls to 11% at 2M; Qwen3-0.6B-Base falls past its 32k window.](far_read.png "Digits found, by text length. Diamonds: with the carry.")
 
-Up to 2 million tokens the model misses at most one digit in 56. At 4 million it gets **48 of 56 digits** and the whole number in 4 of 8 texts. At 10 million it gets **25 of 28 digits** and the whole number in 2 of 4 texts. The two it missed were the farthest, 6.6M and 9.2M tokens before the question, and it still got 6 and 5 of their 7 digits. The lines rise from 4M to 10M because 10M uses different texts, and only four of them. One 10M text takes about 5.6 hours and 20 GB on one RTX 3090, a consumer card from 2020.
+From 512k to 2 million tokens, with the carry (a reading switch explained below), the model misses at most one digit in 56. At 4 million it gets **48 of 56 digits** and the whole number in 4 of 8 texts. At 10 million it gets **25 of 28 digits** and the whole number in 2 of 4 texts. The two it missed were the farthest, 6.6M and 9.2M tokens before the question, and it still got 6 and 5 of their 7 digits. The lines rise from 4M to 10M because 10M uses different texts, and only four of them. One 10M text takes about 5.6 hours and 20 GB on one RTX 3090, a consumer card from 2020.
 
 Two switches at reading time help past the training length, each one line of code [[1]](#references). The length scale sharpens the reading layer's attention as the text grows, an idea from Scalable-Softmax [[3]](#references); it lifted the earlier tree model at 2M from 15 to 42 digits. The carry lets each of the model's four passes over the tree also see the places the earlier passes opened; it lifted 4M from 29 to 48 digits. The diamonds in the chart use it.
 
-Is that good? I ran the same test on Qwen3.5-0.8B-Base [[4]](#references), 5.3 times the size, with full attention over 262k tokens. Inside 256k the two find the whole number equally often, in 89 of 96 texts each. Past its window Qwen sees only its last 262k tokens, and its digits fall to 31, 15 and 6 of 56 at 512k, 1M and 2M. The tree wins past the window, not inside it.
+Is that good? I ran the same test on Qwen3.5-0.8B-Base [[4]](#references), 5.3 times the size, with a window of 262k tokens. Inside 256k the two find the whole number equally often, in 89 of 96 texts each. Past its window Qwen sees only its last 262k tokens, and its digits fall to 31, 15 and 6 of 56 at 512k, 1M and 2M. The tree wins past the window, not inside it.
 
 ![Line chart of bits per byte on the last pages of 55 held-out 64k-token documents against the context given, from 1k to 61k tokens. This model improves steadily and ends at 0.776, level with Granite 4.0 350M and ahead of the earlier 12.2B tree model, Gemma 3 270M and SmolLM2-135M. Qwen3-0.6B-Base at 0.732 and Qwen3.5-0.8B-Base at 0.711 are ahead.](long_docs.png "Long documents: bits per byte by context given. Up is better.")
 
@@ -72,7 +72,7 @@ The model was trained from scratch on 66.1B tokens of public Hugging Face data, 
 - **Bigger models read better inside their windows.** Qwen3-0.6B-Base and Qwen3.5-0.8B-Base, 4–5 times the size and with about 550 times the training text where stated, read long documents 0.04–0.06 bits per byte better and score 0.73 and 0.83 on RULER at 8k, against 0.56. Full attention is the ceiling, not the opponent; the point is reaching lengths it cannot afford.
 - **It knows less than models trained on more text:** 48.9% on seven short tests, below SmolLM2-135M's checkpoint at 252B tokens (50.5%). It makes things up: continuing "In 1905, Albert Einstein published", it gets special relativity right, then invents a 1907 Nobel Prize.
 - **Hard tasks stay hard:** following a chain of variables in RULER stays near 0, and BABILong is near chance from 16k tokens (both Qwen models from 4k).
-- **Small samples:** 8 texts per length up to 4M and 4 at 10M, and one training seed, so a few digits either way is within chance. Earlier stages also trained on planted-fact rows of a similar shape, so the test is not zero-shot.
+- **Small samples:** 8 texts per length from 512k to 4M and 4 at 10M, and one training seed, so a few digits either way is within chance. Earlier stages also trained on planted-fact rows of a similar shape, so the test is not zero-shot.
 
 ## What comes next
 
