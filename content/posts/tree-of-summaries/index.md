@@ -1,8 +1,9 @@
 ---
-title: "A Tree of Summaries: Trained on 256K-Token Rows, Finding a Planted Number 4 Million Tokens Back"
+title: "A Tree of Summaries: A Small Model That Finds a Number 4 Million Tokens Back"
 date: 2026-12-21
+lastmod: 2026-12-26
 draft: false
-description: "A small model that keeps what it reads as a tree of summaries finds a planted number 4 million tokens back, after training on rows of at most 256k tokens for about $2,040 of cloud time."
+description: "A note from my research diary: how a small model keeps a very long text as a tree of summaries, what I got wrong on the way, and the questions I cannot answer yet."
 tags: ["AI", "MrCogito", "Concept Reasoning", "Long Context", "Memory", "Research", "Open Models"]
 categories: ["AI Research"]
 featureImage: "feature_tree_of_summaries.jpg"
@@ -11,82 +12,79 @@ showReadingTime: true
 ---
 
 {{< lead >}}
-In September I ended a post with a problem I could not solve yet: one level of compressed memory was not enough, and a million tokens would need at least two. On 19 December the multi-level version went public. It is a model of 141.5M parameters that keeps everything it reads as a tree of summaries. It finds a 7-digit number planted four million tokens back, and most of its digits at ten million. It never saw a training row longer than 256k tokens, it reads a 10M-token text on one RTX 3090, and its training cost about $2,040 of cloud time.
+My small research model can now find a number hidden four million tokens back. That is about 30 novels of text. This is a note from my research diary: the idea, what I got wrong, and what I want to try next.
 {{< /lead >}}
 
 ## TL;DR
 
-**What you will learn:**
+- My model keeps a long text as a tree of summaries, like a book with a table of contents.
+- It finds 48 of 56 hidden digits at 4 million tokens, after training on texts 16 times shorter.
+- Its summaries became useful only when I made it read with the book closed.
 
-- Why I build small models that keep long text as compressed concepts, and why the goal is about 10 million tokens on hardware I can afford
-- How a tree of summaries works, explained as a student's book with a table of contents
-- The main result: 48 of 56 digits of a planted number found 4 million tokens back, after training on rows of at most 256k tokens
-- Where it beats a model 5 times its size (past that model's window) and where it does not (inside it)
-- Three things that went wrong in training, each with a lesson for anyone working on long context
-- What comes next: reasoning over the concepts the tree brings back
+## A student with a very long book
 
-## Why I am building this
+I keep one picture in mind: a student preparing for an exam with a very long book.
 
-A standard transformer looks at every earlier token for every new one, so its cost grows with the square of the text length. At a million tokens that is expensive even for large labs. At ten million it is out of my reach.
+A standard transformer is the student who looks back at every page before writing each word. It misses nothing, but the work grows with the square of the book's length. At ten million tokens, my goal, I could never pay for it.
 
-[MrCogito](/projects/concept-reasoning/) is my open research project on another path, done in evenings and weekends next to my job leading AI teams. The model compresses long text into **concepts**, groups of similar tokens, and reads them back by content when it needs them. Later it should also reason over them. The goal is about 10 million tokens of context.
+In [September](/posts/memory-that-reads-by-content/) I gave the student a notebook. It worked for a long book, but for a very long one the notes had to be so short that the facts disappeared.
 
-I keep the models small on purpose. At about 140M parameters I can train from scratch on my own budget and change one idea at a time. If a memory design does not work at this size, more parameters will not fix it. Since April, agents I built for the project propose the next run, start the training and write up the results; I set the goals, the budgets and the ideas.
+I work on this in the evenings, after my day job. I like small models, because I can train one from scratch, change one idea and see what happens. If a memory does not work in a small model, more parameters will not fix it.
 
-## From a notebook to a table of contents
+## From trunk to leaves
 
-The picture I use is a student reading a long book for an exam. Rereading every page for every question is full attention: exact, but too slow for a very long book. In [September](/posts/memory-that-reads-by-content/) [[6]](#references) the student kept a notebook, and found a planted fact at 128k tokens after training on 16k. A coarser notebook, at the density a million tokens would need, failed. That length needs two levels.
+In November I found a paper on [Next-Concept Modeling](https://arxiv.org/abs/2610.14162), a model that writes text from coarse to fine. The same evening I wrote to my agents that summaries could
 
-In November came the first public MrCogito models: four models of about 140M parameters that differ only in how they read the far past. The one this model grew from, [concept-memory-140m-11.5bt](https://huggingface.co/Meridian21Lab/concept-memory-140m-11.5bt), keeps one line per group of similar words on every page, and scans every line for every question.
+> "help to steer where the reader should focus, going deeper into the tree, from trunk through branches to leaves"
 
-The new model turns the notebook into a book with a table of contents: summaries of pages, chapters and parts. For each question the student starts at the top, opens the parts and chapters that matter, reads the others as one line each, and rereads the best-matching words in full. The tree has no weights of its own, so the levels the model first meets past 256k tokens need nothing new. How the tree is built and read, with diagrams, is on the [project page](/projects/concept-reasoning/#how-the-tree-of-summaries-works).
+A good student does the same with a table of contents.
 
-## What it can do
+So the model puts similar words into small groups, which I call **concepts**, and summarises each group. Then it summarises the summaries: pages, chapters, parts. Before each new word it starts at the top and goes down only where it matters. The rest it reads as one-line summaries. The few words that match best, it reads again exactly.
 
-The test is RULER's number needle [[2]](#references). The sentence *"One of the special magic numbers for &lt;word&gt; is: &lt;7 digits&gt;."* is hidden in held-out books, papers and reports joined to the asked length, and the question comes at the end. I score each digit: the model's best guess for it, given the right digits before it. Guessing gets about 6 of 56.
+## Two things I got wrong
 
-![Line chart of the planted number's digits found against text length from 64k to 10M tokens. This model with the carry stays at 98 to 100% from 512k to 2M, 86% at 4M and 89% at 10M. The earlier 12.2B-token tree model falls to 64% at 4M with the carry. Qwen3.5-0.8B-Base is near 100% inside its 262k window and falls to 11% at 2M; Qwen3-0.6B-Base falls past its 32k window.](far_read.png "Digits found, by text length. Diamonds: with the carry.")
+**I wanted the summaries to be learned.** In the same message I wrote "not averaging any more". In September, averages had lost the facts I was looking for.
 
-From 512k to 2 million tokens, with the carry (a reading switch explained below), the model misses at most one digit in 56. At 4 million it gets **48 of 56 digits** and the whole number in 4 of 8 texts. At 10 million it gets **25 of 28 digits** and the whole number in 2 of 4 texts. The two it missed were the farthest, 6.6M and 9.2M tokens before the question, and it still got 6 and 5 of their 7 digits. The lines rise from 4M to 10M because 10M uses different texts, and only four of them. One 10M text takes about 5.6 hours and 20 GB on one RTX 3090, a consumer card from 2020.
+But the versions that learned to write their own summaries were worse than plain averages, or at best equal. So I went back to averages, and the tree has nothing to train. Every summary is computed from the summaries below it. Now this is the part I like most: when the text gets longer, the tree just grows another level.
 
-Two switches at reading time help past the training length, each one line of code [[1]](#references). The length scale sharpens the reading layer's attention as the text grows, an idea from Scalable-Softmax [[3]](#references); it lifted the earlier tree model at 2M from 15 to 42 digits. The carry lets each of the model's four passes over the tree also see the places the earlier passes opened; it lifted 4M from 29 to 48 digits. The diamonds in the chart use it.
+**I let the student keep the book open.** A student who can always reopen the book writes lazy notes. My model did the same. It could always go back to the exact words, so its summaries were almost useless on their own.
 
-Is that good? I ran the same test on Qwen3.5-0.8B-Base [[4]](#references), 5.3 times the size, with a window of 262k tokens. Inside 256k the two find the whole number equally often, in 89 of 96 texts each. Past its window Qwen sees only its last 262k tokens, and its digits fall to 31, 15 and 6 of 56 at 512k, 1M and 2M. The tree wins past the window, not inside it.
+The fix was a closed-book exam. In two of every five training texts, the model could read only its summaries. By the end, the summaries alone kept 58% of what the distant text is worth to the model. Before, it was 17%.
 
-![Line chart of bits per byte on the last pages of 55 held-out 64k-token documents against the context given, from 1k to 61k tokens. This model improves steadily and ends at 0.776, level with Granite 4.0 350M and ahead of the earlier 12.2B tree model, Gemma 3 270M and SmolLM2-135M. Qwen3-0.6B-Base at 0.732 and Qwen3.5-0.8B-Base at 0.711 are ahead.](long_docs.png "Long documents: bits per byte by context given. Up is better.")
+## Does it work?
 
-It also reads ordinary long documents well. On the last pages of 55 held-out 64k-token documents it needs **0.776 bits per byte**: the bits it would need to store each unseen character, using its own predictions. gzip needs 2.49. That is level with IBM's Granite 4.0 350M [[4]](#references), which has 2.5 times the parameters and about 230 times the training text. On the Tiny-ML Leaderboard [[5]](#references) for models up to 150M parameters it is **18th of 101**.
+I hide a 7-digit number in a long text made of real books and papers, and ask for it at the end. This is a [known test](https://arxiv.org/abs/2404.06654), and I count the digits the model gets right.
 
-## What it took
+![Line chart of the hidden number's digits found against text length, from 64k to 10M tokens. My 0.14B model stays between 96 and 100% up to 2M tokens, then 86% at 4M and 89% at 10M. Qwen3.5 0.8B is close to 100% up to 256k tokens and falls to 11% at 2M. A dashed line at 256k marks the longest text in my training and Qwen's window.](digits_found.png "Past 256k tokens my model runs with two small reading switches, explained on the project page.")
 
-The model was trained from scratch on 66.1B tokens of public Hugging Face data, from rows of 4k tokens up to 256k, mostly on AWS spot machines with four NVIDIA L40S cards. The earlier tree model it continues, [concept-tree-140m-12.2bt](https://huggingface.co/Meridian21Lab/concept-tree-140m-12.2bt), cost about $390; the stages after it cost about $1,650. Three things went wrong on the way, and each one is worth knowing if you work on long context.
+At 4 million tokens it finds 48 of 56 digits. At 10 million, 25 of 28. The whole number comes back in half of the texts.
 
-**The model ignored its summaries.** At first it always opened the best 512 tokens and never needed the summaries. Read alone, they were worse than cutting the far past off. So two fifths of the training rows were read through the summaries alone, with nothing opened. At 64k tokens, the share of the far past's value that the summaries keep on their own went from 17% to 35% in the earlier tree model, and to 58% in this one. A summary can sit next to real tokens, but only once training makes the model need it.
+[Qwen3.5](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base), five times bigger, is just as good while the text fits in its window. After that it cannot see the number. The tree does not make my model smarter. It lets it look further back.
 
-**More training erased the long reading.** Continuing on 50B tokens of short 4k-token rows made the model better at short text: after 30B tokens it was 2.5 points better on seven short tests. But RULER at 16k fell from 0.44 to 0.20. Just 0.35B tokens of long documents brought it back to 0.52 and kept the short-test gain. After continued pre-training on short text, plan a cool-down on long documents.
+The training cost about $2,040 of cloud time, and one RTX 3090 is enough to read 10 million tokens. It takes more than five hours, so please be patient.
 
-**My own test was wrong twice.** The first scorer counted a number as found only if the model's very first token was its first digit, and my models often start with a colon or " the". Later I found that the filler text repeated after about 430k tokens, which flattered the earlier tree model: 44 and 30 digits at 1M and 2M, against 29 and 15 on text that does not repeat. Now every text past 256k draws on 13.4M distinct tokens, and the score is per digit. Test past every window you compare against, with text that does not repeat.
+## What it cannot do
 
-## Where it falls short
+It is a small model, and it knows less than models trained on more text. It also makes things up: in one sample it gave Einstein a Nobel Prize in 1907.
 
-- **Bigger models read better inside their windows.** Qwen3-0.6B-Base and Qwen3.5-0.8B-Base, 4–5 times the size and with about 550 times the training text where stated, read long documents 0.04–0.06 bits per byte better and score 0.73 and 0.83 on RULER at 8k, against 0.56. Full attention is the ceiling, not the opponent; the point is reaching lengths it cannot afford.
-- **It knows less than models trained on more text:** 48.9% on seven short tests, below SmolLM2-135M's checkpoint at 252B tokens (50.5%). It makes things up: continuing "In 1905, Albert Einstein published", it gets special relativity right, then invents a 1907 Nobel Prize.
-- **Hard tasks stay hard:** following a chain of variables in RULER stays near 0, and BABILong is near chance from 16k tokens (both Qwen models from 4k).
-- **Small samples:** 8 texts per length from 512k to 4M and 4 at 10M, and one training seed, so a few digits either way is within chance. Earlier stages also trained on planted-fact rows of a similar shape, so the test is not zero-shot.
+My tests are small too: 8 texts at 4 million tokens, 4 at 10 million, and one training run. A few digits could be luck. And finding a number is not the same as understanding a book.
 
-## What comes next
+## What I want to try next
 
-The next phase is the one in the project's name: reasoning over concepts. The reasoner is meant to think over what the tree brings back: blend the concepts, connect them, and pass the result back to the text. It is already in the code, switched off in this release, because in tests it made the model slightly worse or at best tied. Next to it come training rows longer than 256k, so the two farthest numbers come back whole, and an index over the concepts, so the cost per token stops growing with the text.
+The project is called Concept Reasoning, and the reasoning part is still switched off. I built a small module that thinks over the concepts, but so far it helps nothing. Making it useful is the next phase.
 
-The weights and raw results are on Hugging Face under Apache-2.0 [[1]](#references), and the code is on [GitHub](https://github.com/ksopyla/MrCogito). Try the model on your own long documents and tell me what it finds and what it misses.
+These are the questions I think about in the evenings:
+
+- Can a model reason over summaries, without going back to the words?
+- Can two models exchange concepts instead of text?
+- How do you teach a model to write a better summary than a plain average?
+
+The [model and all results](https://huggingface.co/Meridian21Lab/concept-tree-140m-66.1bt) are open, and so is [the code](https://github.com/ksopyla/MrCogito). How the tree works, with diagrams, is on the [project page](/projects/concept-reasoning/#how-the-tree-works). If one of these questions gives you an idea, try it and tell me what you found.
 
 ## References
 
-1. Sopyła, K. (Dec 2026). [**concept-tree-140m-66.1bt: a small base model that reads a planted fact four million tokens back**](https://huggingface.co/Meridian21Lab/concept-tree-140m-66.1bt). Meridian21 Lab, Hugging Face. [Evaluation details](https://huggingface.co/Meridian21Lab/concept-tree-140m-66.1bt/blob/main/EVALUATION.md) · [code](https://github.com/ksopyla/MrCogito/tree/09f22039)
-2. Hsieh, C.-P. et al. (Apr 2024). [**RULER: What's the Real Context Size of Your Long-Context Language Models?**](https://arxiv.org/abs/2404.06654). NVIDIA. COLM 2024. arXiv:2404.06654
-3. Nakanishi, K. M. (Jan 2025). [**Scalable-Softmax Is Superior for Attention**](https://arxiv.org/abs/2501.19399). arXiv:2501.19399
-4. Reference models on Hugging Face: [Granite 4.0 350M base](https://huggingface.co/ibm-granite/granite-4.0-350m-base), [Qwen3-0.6B-Base](https://huggingface.co/Qwen/Qwen3-0.6B-Base), [Qwen3.5-0.8B-Base](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base), [SmolLM2-135M](https://huggingface.co/HuggingFaceTB/SmolLM2-135M)
-5. Glint Research. [**Tiny-ML Leaderboard**](https://huggingface.co/spaces/Glint-Research/Tiny-ML-Leaderboard). Hugging Face Space.
-6. Sopyła, K. (Sep 2026). [**A Memory That Reads by Content: Trained on Short Books, Still Finding Facts at 128K Tokens**](https://ai.ksopyla.com/posts/memory-that-reads-by-content/). ai.ksopyla.com
+1. Sopyła, K. (Dec 2026). [**concept-tree-140m-66.1bt**](https://huggingface.co/Meridian21Lab/concept-tree-140m-66.1bt). Model card with every number in this post. Meridian21 Lab, Hugging Face.
+2. Kumbong, H. et al. (Oct 2026). [**Next-Concept Modeling: Fast, Parallel Coarse-to-Fine Text Generation**](https://arxiv.org/abs/2610.14162). arXiv:2610.14162
+3. Hsieh, C.-P. et al. (Apr 2024). [**RULER: What's the Real Context Size of Your Long-Context Language Models?**](https://arxiv.org/abs/2404.06654). NVIDIA. COLM 2024. arXiv:2404.06654
 
-*All numbers are from my own runs, one harness for every model; the raw results are in the model repository. Not independently reproduced yet.*
+*All numbers are from my own runs and have not been independently reproduced yet.*
