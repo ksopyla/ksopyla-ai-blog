@@ -1,0 +1,16 @@
+{{- /*
+  Interactive figures for the concept tree posts. Data and logic: assets/js/concept-tree.js,
+  styles: assets/css/concept-tree.css. layouts/_partials/extend-head.html loads both on pages that use this shortcode.
+
+  Usage:
+    {{< concept-tree "walk" >}}   a toy story, its tree of summaries, and a question that walks down it
+    {{< concept-tree "race" >}}   time to read one long document, by model and document length
+    {{< concept-tree "tests" >}}  test scores next to each model's amount of training text
+*/ -}}
+{{- $part := .Get 0 -}}
+{{- if not (in (slice "walk" "race" "tests") $part) -}}
+  {{- errorf "concept-tree: unknown part %q in %s" $part .Position -}}
+{{- end -}}
+<div class="ctree not-prose" data-ctree="{{ $part }}">
+  <noscript>This figure is interactive and needs JavaScript. The text around it covers the main numbers.</noscript>
+</div>

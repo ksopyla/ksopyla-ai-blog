@@ -36,3 +36,10 @@
   }}
   <script type="application/ld+json">{{ $family | jsonify | safeJS }}</script>
 {{ end }}
+{{/* Interactive figures of the concept tree posts: layouts/_shortcodes/concept-tree.html */}}
+{{ if .Page.HasShortcode "concept-tree" }}
+  {{ $css := resources.Get "css/concept-tree.css" | minify | fingerprint }}
+  {{ $js := resources.Get "js/concept-tree.js" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+  <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+{{ end }}

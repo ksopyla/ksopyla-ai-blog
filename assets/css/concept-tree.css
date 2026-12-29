@@ -1,0 +1,124 @@
+/* Interactive figures of the concept tree posts (layouts/_shortcodes/concept-tree.html).
+   Violet = followed / my model, ochre = read as a summary, teal = read word for word.
+   The three hues are checked for colour-blind readers on both page backgrounds. */
+.ctree {
+  --ct-ink: rgb(var(--color-neutral-800));
+  --ct-ink2: rgb(var(--color-neutral-600));
+  --ct-rule: rgb(var(--color-neutral-200));
+  --ct-page: rgb(var(--color-neutral));
+  --ct-us: #7c3aed;
+  --ct-sum: #b8600a;
+  --ct-open: #008a7d;
+  --ct-other: rgb(var(--color-neutral-400));
+  --ct-wash: 14%;
+  margin: 2rem 0;
+  padding: 1.1rem 1.2rem 1rem;
+  border: 1px solid var(--ct-rule);
+  border-radius: 0.75rem;
+  color: var(--ct-ink);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.dark .ctree {
+  --ct-ink: rgb(var(--color-neutral-100));
+  --ct-ink2: rgb(var(--color-neutral-400));
+  --ct-rule: rgb(var(--color-neutral-700));
+  --ct-page: rgb(var(--color-neutral-800));
+  --ct-us: #9068f8;
+  --ct-sum: #c47f14;
+  --ct-open: #17a398;
+  --ct-other: rgb(var(--color-neutral-500));
+  --ct-wash: 26%;
+}
+.ctree *, .ctree *::before { box-sizing: border-box; min-width: 0; }
+.ctree .ct-title { font-size: 1.1rem; font-weight: 700; line-height: 1.3; margin: 0 0 0.6rem; }
+.ctree .ct-note { font-size: 0.83rem; color: var(--ct-ink2); margin: 0.8rem 0 0; }
+.ctree .ct-sub { font-size: 0.88rem; color: var(--ct-ink2); margin: 0.7rem 0 0.4rem; }
+
+/* controls */
+.ctree .ct-ctl { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; }
+.ctree .ct-seg { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.ctree button {
+  font: inherit; font-size: 0.88rem; color: var(--ct-ink); background: transparent;
+  border: 1px solid var(--ct-rule); border-radius: 0.5rem; min-height: 2.5rem; padding: 0.25rem 0.8rem; cursor: pointer;
+}
+.ctree button:hover:not(:disabled) { border-color: var(--ct-us); }
+.ctree button:focus-visible, .ctree summary:focus-visible { outline: 2px solid var(--ct-us); outline-offset: 2px; }
+.ctree button[aria-pressed="true"] {
+  border-color: var(--ct-us); font-weight: 600;
+  background: color-mix(in srgb, var(--ct-us) var(--ct-wash), transparent);
+}
+.ctree button:disabled { opacity: 0.45; cursor: default; }
+.ctree button.ct-pri { background: #7c3aed; border-color: #7c3aed; color: #fff; font-weight: 600; }
+
+/* bars: the race and the tests */
+.ctree .ct-bars { position: relative; margin-top: 0.4rem; }
+.ctree .ct-row { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); gap: 0.75rem; align-items: center; min-height: 2.9rem; }
+.ctree .ct-name { line-height: 1.25; }
+.ctree .ct-name small { display: block; font-size: 0.78rem; color: var(--ct-ink2); font-weight: 400; }
+.ctree .is-us .ct-name { font-weight: 700; }
+.ctree .ct-track { display: flex; align-items: center; height: 100%; position: relative; border-left: 1px solid var(--ct-other); }
+.ctree .ct-bar { height: 1.05rem; border-radius: 0 4px 4px 0; background: var(--ct-other); flex: none; }
+.ctree .is-us .ct-bar { background: var(--ct-us); }
+.ctree .ct-ease .ct-bar { transition: width 0.45s ease; }
+.ctree .ct-val { margin-left: 0.5rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ctree .is-us .ct-val { font-weight: 700; }
+.ctree .ct-out { margin-left: 0.6rem; font-size: 0.85rem; line-height: 1.3; color: var(--ct-ink2); }
+.ctree .ct-guess { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1.5px dashed var(--ct-ink2); }
+.ctree .ct-guesslab { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); gap: 0.75rem; font-size: 0.8rem; color: var(--ct-ink2); }
+.ctree .ct-guesslab div { position: relative; height: 1.25rem; }
+.ctree .ct-guesslab span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.ctree .ct-clock { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 0.88rem; color: var(--ct-ink2); }
+.ctree details { margin-top: 0.8rem; font-size: 0.85rem; }
+.ctree summary { cursor: pointer; color: var(--ct-ink2); }
+.ctree .ct-scroll { overflow-x: auto; }
+.ctree table { border-collapse: collapse; margin-top: 0.5rem; width: 100%; font-variant-numeric: tabular-nums; }
+.ctree th, .ctree td { padding: 0.3rem 0.6rem 0.3rem 0; text-align: right; border-bottom: 1px solid var(--ct-rule); white-space: nowrap; font-weight: 400; }
+.ctree th:first-child { text-align: left; }
+.ctree thead th { color: var(--ct-ink2); }
+
+/* the walk */
+.ctree .ct-key { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-size: 0.85rem; color: var(--ct-ink2); margin: 0.9rem 0 0.2rem; }
+.ctree .ct-key i { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 3px; margin-right: 0.4rem; vertical-align: -1px; border: 1.5px solid; }
+.ctree .k-follow i, .ctree .ct-nd.follow { border-color: var(--ct-us); background: color-mix(in srgb, var(--ct-us) var(--ct-wash), transparent); }
+.ctree .k-sum i, .ctree .ct-nd.sum { border-color: var(--ct-sum); background: color-mix(in srgb, var(--ct-sum) var(--ct-wash), transparent); }
+.ctree .k-open i, .ctree .ct-nd.open { border-color: var(--ct-open); background: color-mix(in srgb, var(--ct-open) calc(var(--ct-wash) * 2.2), transparent); }
+.ctree .ct-lvl { font-size: 0.8rem; color: var(--ct-ink2); margin: 0.6rem 0 0.25rem; }
+.ctree .ct-nodes { display: grid; gap: 4px; }
+.ctree .ct-nodes.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ctree .ct-nodes.n8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.ctree .ct-nodes.n24 { grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px; }
+.ctree .ct-nd {
+  border: 1.5px solid var(--ct-rule); border-radius: 6px; min-height: 2rem; display: flex; align-items: center;
+  justify-content: center; font-size: 0.82rem; line-height: 1.2; text-align: center; transition: background 0.3s, border-color 0.3s, opacity 0.3s;
+}
+.ctree .n24 .ct-nd { min-height: 1.4rem; border-radius: 4px; }
+.ctree .ct-nd.read { border-color: var(--ct-ink2); }
+.ctree .ct-nd.follow, .ctree .ct-nd.open { font-weight: 700; }
+.ctree .ct-nd.out { opacity: 0.4; border-style: dashed; }
+.ctree .ct-story { font-size: 0.92rem; line-height: 1.95; margin: 0.8rem 0 0; }
+.ctree .ct-pg { font-size: 0.72rem; color: var(--ct-ink2); border: 1px solid var(--ct-rule); border-radius: 4px; padding: 0 0.25rem; margin: 0 0.2rem 0 0.35rem; }
+.ctree .ct-w { border-radius: 3px; padding: 1px 2px; transition: background 0.3s; }
+.ctree .ct-w.sum { background: color-mix(in srgb, var(--ct-sum) var(--ct-wash), transparent); }
+.ctree .ct-w.open { background: color-mix(in srgb, var(--ct-open) calc(var(--ct-wash) * 1.6), transparent); box-shadow: inset 0 -2px 0 var(--ct-open); font-weight: 700; }
+.ctree .ct-w.hl { outline: 2px solid var(--ct-us); }
+.ctree .ct-step { border-bottom: 1px solid var(--ct-rule); margin-top: 1rem; padding-bottom: 1rem; }
+.ctree .ct-stept { font-weight: 700; margin: 0 0 0.2rem; }
+.ctree .ct-stept span { font-weight: 400; color: var(--ct-ink2); }
+.ctree .ct-stepb { margin: 0 0 0.6rem; min-height: 3em; }
+.ctree .ct-count { margin-left: auto; font-size: 0.88rem; color: var(--ct-ink2); }
+.ctree .ct-count b { color: var(--ct-ink); font-size: 1.15rem; }
+
+@media (max-width: 640px) {
+  .ctree { padding: 0.9rem 0.8rem; }
+  .ctree .ct-row, .ctree .ct-guesslab { grid-template-columns: 8.8rem minmax(0, 1fr); gap: 0.4rem; }
+  .ctree .ct-name { font-size: 0.84rem; }
+  .ctree .ct-name small { font-size: 0.74rem; }
+  .ctree .ct-val { font-size: 0.86rem; margin-left: 0.35rem; }
+  .ctree .ct-stepb { min-height: 6em; }
+  .ctree .ct-seg button, .ctree .ct-ctl button { padding: 0.25rem 0.6rem; font-size: 0.84rem; }
+  .ctree .ct-count, .ctree .ct-clock { margin-left: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ctree *, .ctree .ct-ease .ct-bar { transition: none !important; }
+}
