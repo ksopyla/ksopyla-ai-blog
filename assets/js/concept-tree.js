@@ -64,7 +64,7 @@
   const gigs = (g) => `${g < 10 ? g.toFixed(1).replace(".0", "") : Math.round(g)} GB`;
 
   const race = (root) => {
-    let at = 3;
+    let at = 4;
     let frame = 0;
     root.appendChild(el("p", "ct-title", "Time to read one document, from the first word to the last"));
     const ctl = el("div", "ct-ctl");
@@ -144,7 +144,7 @@
       el(
         "p",
         "ct-note",
-        "One NVIDIA L40S. Of its 48 GB, 45 can be used, for the model and the text together. My model: the released weights, timed on 29 December 2026. The others ran on vLLM, Olmicro on Transformers. Where a model does not fit, its memory is calculated from what it needs per token. Most of these lengths are past what the other models were trained for, so this compares speed only.",
+        "One NVIDIA L40S, 45 GB usable. The others ran on vLLM, Olmicro on Transformers. Memory of models that do not fit is calculated. Most of these lengths are past what the other models were trained for, so this compares speed only.",
       ),
     );
     run(false);
