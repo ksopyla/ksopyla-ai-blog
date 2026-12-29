@@ -1,7 +1,7 @@
 ---
 title: "Concept Tree 0.5B: A Small Open Model That Reads 10 Million Tokens on One GPU"
 date: 2026-12-29
-draft: true
+draft: false
 description: "My new open model reads 8 million tokens in 12 minutes on one graphics card. See how it works on a small story, race it against other small models, and find ideas for what to build with it."
 tags: ["AI", "MrCogito", "Concept Reasoning", "Long Context", "Memory", "Open Models"]
 categories: ["AI Research"]
@@ -16,7 +16,7 @@ In the [previous post](/posts/tree-of-summaries/) I described a small model that
 
 The model is [concept-tree-490m-126.9bt](https://huggingface.co/Meridian21Lab/concept-tree-490m-126.9bt). It has 490 million parameters, it was trained from scratch on English text and code, and the licence is Apache 2.0, so you can use it at work too.
 
-It reads 4 million tokens, about 30 novels, in less than five minutes, and 8 million in twelve, on a single 48 GB graphics card. It can find a small detail 10 million tokens back. And it learned from very little: on most of my tests it is close to other models of its size, and they saw 7 to 140 times more text.
+It reads 4 million tokens, about 30 novels, in less than five minutes, and 8 million in twelve, on a single 48 GB graphics card. It can find a small detail 10 million tokens back. And it learned from very little: on most of my tests it is close to other models of its size, and they saw 7 to 284 times more text.
 
 ## How it reads
 
