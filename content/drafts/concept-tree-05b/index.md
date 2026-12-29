@@ -5,6 +5,8 @@ draft: true
 description: "My new open model reads very long documents and keeps them in little memory. See how it works on a small story, race it against other small models, and find ideas for what to build with it."
 tags: ["AI", "MrCogito", "Concept Reasoning", "Long Context", "Memory", "Open Models"]
 categories: ["AI Research"]
+featureImage: "feature_concept_tree_05b.jpg"
+featureAlt: "Digital painting: a small tree with glowing hexagonal nodes stands on a crystal tile, next to a huge river of written pages that winds through mountains to the horizon, and a thin golden thread arcs from the top of the tree to one bright spark far away"
 showReadingTime: true
 ---
 
@@ -14,7 +16,7 @@ In the [previous post](/posts/tree-of-summaries/) I described a small model that
 
 The model is [concept-tree-490m-126.9bt](https://huggingface.co/Meridian21Lab/concept-tree-490m-126.9bt). It has 490 million parameters, it was trained from scratch on English text and code, and the licence is Apache 2.0, so you can use it at work too.
 
-I tested it on texts up to 10 million tokens long, about 75 novels, and it needs only one graphics card for that. For 4 million tokens a gaming RTX 3090 is enough. It also learned from very little: on most of my tests it is close to other models of its size, and they saw 7 to 140 times more text.
+I tested it on texts up to 10 million tokens long, about 75 novels, and it needs only one graphics card for that. On a 48 GB card it reads 2 million tokens in less than two minutes. For 4 million tokens a gaming RTX 3090 is enough. It also learned from very little: on most of my tests it is close to other models of its size, and they saw 7 to 140 times more text.
 
 ## How it reads
 
@@ -28,15 +30,17 @@ A longer text only makes the tree one level taller. This is why the model can re
 
 ## The longer the text, the bigger the win
 
-In most models each new word looks back at all the words before it. When the text doubles, that work grows about four times. In my model it only about doubles.
+In most models each new word looks back at all the words before it. When the text doubles, that work grows about four times. In my model it grows only a little more than two times.
 
-You can see it in this race. Start with 2 million tokens, about 15 novels, and then try the shorter ones:
+You can see it in this race. Start with 2 million tokens, about 15 novels. Then try 8 million, and the short ones too:
 
 {{< concept-tree "race" >}}
 
-With 256k tokens my model is in the middle of the pack, and Olmicro-450M is almost three times faster. At 2 million tokens mine is first. From 256k to 2 million the text gets 8 times longer: my model needs 8 times more time, and the others that finish need 37 to 62 times more.
+With 256k tokens my model is only fifth of eight, and Olmicro-450M is three times faster. At 2 million tokens mine is first. From 256k to 2 million the text gets 8 times longer: my model needs about 9.5 times more time, and the others that finish need 37 to 62 times more.
 
-It also keeps the whole document in 5 GB of memory. Qwen2.5-0.5B, a model of the same size, needs 24 GB for the same text.
+At 8 million tokens only my model finishes, in 12 minutes. Gemma 3 1B is close, it runs out of memory by just 1.4 GB.
+
+It also needs little memory to hold the document: less than 5 GB for 2 million tokens. Qwen2.5-0.5B, a model of the same size, needs 24 GB for the same text.
 
 ## It finds a detail 10 million tokens back
 
@@ -48,9 +52,11 @@ Reading fast is useless if you forget what you read. So I hide a 7-digit number 
 | Qwen3.5-0.8B | 55% | 27% | 11% | – | – |
 | Olmicro-810M | 30% | 32% | 9% | 11% | – |
 
-Guessing gives about 10%. The longest text in the training had 256k tokens, so at 10 million the model works 40 times past what it has seen. The other two were not made for these lengths, and inside its own window Qwen3.5 is excellent. As far as I know, my two tree models are the only open general-purpose base models below 2 billion parameters with a published recall test at 10 million tokens.
+Guessing gives about 10%. The longest text in the training had 256k tokens, so at 10 million the model works 40 times past what it has seen. The other two were not made for these lengths. Qwen3.5 sees only the last 262k tokens here, and inside that window it is excellent. As far as I know, my two tree models are the only open general-purpose base models below 2 billion parameters with a published recall test at 10 million tokens.
 
 Up to 4 million tokens my model ran on one RTX 3090. For 10 million it needs a card with 48 GB. If you only have the RTX 3090, my smaller [concept-tree-140m-66.1bt](https://huggingface.co/Meridian21Lab/concept-tree-140m-66.1bt) reads 10 million tokens on it.
+
+This test was slow: about one hour for each text of 4 million tokens, and six hours for each text of 10 million. I ran it with an older version of my reading code. The public model uses the fast version from the race. In my comparison the two give almost the same answers, but I have not repeated the whole recall test with the fast one yet.
 
 ## It learned a lot from little text
 
@@ -110,4 +116,4 @@ I would love to see what you try with it. Which very long text would you give it
 5. Gu, A. et al. (Jan 2024). [**CRUXEval: A Benchmark for Code Reasoning, Understanding and Execution**](https://arxiv.org/abs/2401.03065). MIT and Meta AI. arXiv:2401.03065
 6. Hendrycks, D. et al. (Sep 2020). [**Measuring Massive Multitask Language Understanding**](https://arxiv.org/abs/2009.03300). The MMLU test. ICLR 2021. arXiv:2009.03300
 
-*All numbers are from my own runs and have not been independently reproduced yet. The reading times and memory, and the save and reload figures, were measured on earlier checkpoints of the same design, not on the released weights.*
+*All numbers are from my own runs and have not been independently reproduced yet. The reading times and memory were measured on the released weights. Only the time to reload a saved document comes from an earlier checkpoint of the same design.*

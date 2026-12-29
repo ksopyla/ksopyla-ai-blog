@@ -43,16 +43,18 @@
     ["512k", 1 / 4],
     ["1M", 1 / 2],
     ["2M", 1],
+    ["4M", 2],
+    ["8M", 4],
   ];
   const RACE = [
-    { name: "concept-tree-490m", us: true, s: [11.21, 20.04, 42.83, 91.42], gb: 5.2 },
-    { name: "Gemma 3 1B", s: [6.12, 18.66, 63.76, 224.33], gb: 8 },
-    { name: "Olmicro-450M", s: [3.98, 12.38, 43.22, 163.46], gb: 24 },
-    { name: "Olmicro-810M", s: [7.95, 25.06, 86.31, 324.49], gb: 24 },
-    { name: "Qwen3.5-0.8B", s: [11.28, 41.91, 161.87, 616.48], gb: 24 },
-    { name: "Qwen2.5-0.5B", s: [17.99, 70.23, 273.51, 1108.35], gb: 24 },
-    { name: "Qwen3-0.6B", s: [43.45, null, null, null], gb: 224 },
-    { name: "SmolLM3-3B", s: [65.02, null, null, null], gb: 144 },
+    { name: "concept-tree-490m", us: true, s: [12.34, 23.82, 51.1, 116.76, 275.94, 713.12], gb: 4.56, mems: [0.71, 1.43, 2.28, 4.56, 9.13, 18.05] },
+    { name: "Gemma 3 1B", s: [6.12, 18.66, 63.76, 224.33, 866.81, null], gb: 8, out: { 5: "does not fit, 1.4 GB short" } },
+    { name: "Olmicro-450M", s: [3.98, 12.38, 43.22, 163.46, null, null], gb: 24 },
+    { name: "Olmicro-810M", s: [7.95, 25.06, 86.31, 324.49, null, null], gb: 24 },
+    { name: "Qwen3.5-0.8B", s: [11.28, 41.91, 161.87, 616.48, null, null], gb: 24 },
+    { name: "Qwen2.5-0.5B", s: [17.99, 70.23, 273.51, 1108.35, null, null], gb: 24 },
+    { name: "Qwen3-0.6B", s: [43.45, null, null, null, null, null], gb: 224 },
+    { name: "SmolLM3-3B", s: [65.02, null, null, null, null, null], gb: 144, out: { 1: "did not start" } },
   ];
   const clock = (s) => {
     if (s < 60) return `${s < 10 ? s.toFixed(1) : Math.round(s)} s`;
@@ -73,7 +75,7 @@
 
     const draw = () => {
       bars.textContent = "";
-      const order = RACE.map((m) => ({ ...m, t: m.s[at], mem: m.gb * LENGTHS[at][1] })).sort(
+      const order = RACE.map((m) => ({ ...m, t: m.s[at], mem: m.mems ? m.mems[at] : m.gb * LENGTHS[at][1] })).sort(
         (a, b) => (a.t ?? 1e9 + a.mem) - (b.t ?? 1e9 + b.mem),
       );
       const slowest = Math.max(...order.map((m) => m.t || 0));
@@ -81,7 +83,7 @@
         const row = el("div", "ct-row" + (m.us ? " is-us" : ""), `<div class="ct-name">${m.name}<small>${gigs(m.mem)} of memory</small></div>`);
         const track = el("div", "ct-track");
         if (m.t == null) {
-          track.appendChild(el("span", "ct-out", "✕ does not fit the 48 GB card"));
+          track.appendChild(el("span", "ct-out", `✕ ${m.out?.[at] || "does not fit"}`));
         } else {
           m.bar = el("i", "ct-bar");
           m.val = el("span", "ct-val");
@@ -135,14 +137,14 @@
       table(
         "The same numbers as a table",
         ["Model", ...LENGTHS.map(([k]) => k), "Memory at 2M"],
-        RACE.map((m) => [m.name, ...m.s.map((s) => (s == null ? "does not fit" : clock(s))), gigs(m.gb)]),
+        RACE.map((m) => [m.name, ...m.s.map((s, i) => (s == null ? m.out?.[i] || "does not fit" : clock(s))), gigs(m.gb)]),
       ),
     );
     root.appendChild(
       el(
         "p",
         "ct-note",
-        "One NVIDIA L40S (48 GB). My model was timed on an earlier checkpoint of the same design (86B training tokens). The others ran on vLLM, Olmicro on Transformers. Most of these lengths are past what the other models were trained for, so this compares speed only.",
+        "One NVIDIA L40S. Of its 48 GB, 45 can be used, for the model and the text together. My model: the released weights, timed on 29 December 2026. The others ran on vLLM, Olmicro on Transformers. Where a model does not fit, its memory is calculated from what it needs per token. Most of these lengths are past what the other models were trained for, so this compares speed only.",
       ),
     );
     run(false);
