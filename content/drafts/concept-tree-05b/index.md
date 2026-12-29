@@ -56,7 +56,7 @@ I can't pay for trillions of training tokens. This model saw 127 billion, and th
 
 {{< concept-tree "tests" >}}
 
-I am most happy with school maths: my model solves 42% of the problems, more than Qwen2.5-0.5B and Qwen3.5-0.8B. It also finds facts in a 32k text better than Qwen3-0.6B. The tree is not the only reason, because almost a third of the main training stage was maths and worked solutions. Knowledge is the weak side: you can't remember facts you have never read.
+I am most happy with school maths: my model solves 42% of the problems, second only to Qwen3-0.6B, which saw 284 times more text. It also finds facts in a 32k text better than Qwen3-0.6B. The tree is not the only reason, because almost a third of the main training stage was maths and worked solutions. Knowledge is the weak side: you can't remember facts you have never read.
 
 ## What you could build with it
 
@@ -74,9 +74,11 @@ This is a base model. It continues a text, it does not chat or follow instructio
 
 ## Before you start
 
-The model makes mistakes that bigger models don't. It invents facts, it can't call tools yet, and its knowledge is only a little better than guessing on the MMLU exam. My recall test is small, 8 texts for each length and 4 at 10 million tokens, and finding a number is not yet understanding a book. It also ran on an older, slower version of my reading code, about six hours for each text of 10 million tokens. I have not repeated it with the fast version from the race yet.
+This is a small base model, made for reading and finding, not for trivia. It knows little about the world on its own, so it sometimes invents facts, and it can't call tools out of the box.
 
-If this does not scare you, here is how to run it:
+Up to 2 million tokens it recalled every digit in all 8 test texts. At 10 million I tested 4 texts, with an older and slower version of my reading code, and I have not repeated this with the fast one yet. Finding a number is the first step, understanding a whole book is the next one.
+
+Here is how to run it:
 
 ```python
 import torch

@@ -174,9 +174,11 @@
     { key: "gsm", tab: "School maths", v: [42.2, 28.8, 40.8, 4.2, 36.8, 55.3, 36.4], max: 60, about: "GSM8K: word problems answered exactly right, after eight worked examples." },
     { key: "core", tab: "Classic tasks", v: [57.5, 58.9, 64.3, 62.0, 58.7, 60.5, 62.5], max: 70, guess: 28.6, about: "Average of ARC-Easy, ARC-Challenge, HellaSwag, LAMBADA, PIQA, SciQ and WinoGrande." },
     { key: "crux", tab: "Reading code", v: [23.0, 19.5, 21.8, 19.5, 21.8, 26.5, 25.2], max: 30, about: "CRUXEval-O: what does this short Python function return?" },
-    { key: "ruler", tab: "Finding facts", v: [90.2, null, null, null, null, 85.6, 95.6], max: 100, about: "RULER, five needle tasks: facts hidden in a text of 32k tokens." },
+    { key: "ruler", tab: "Finding facts", v: [90.2, null, null, null, null, 85.6, 95.6], out: { 3: "reads only 8k" }, max: 100, about: "RULER, five needle tasks: facts hidden in a text of 32k tokens. My model saw similar tasks in training." },
     { key: "mmlu", tab: "Knowledge", v: [29.1, 41.6, 48.9, 25.2, 47.5, 52.5, 48.3], max: 60, guess: 25, about: "MMLU: exam questions from 57 subjects, four choices each." },
   ];
+  const topOf = (t) => Math.max(...t.v.filter((v) => v != null));
+  const score = (t, i) => `${t.v[i] === topOf(t) ? "★ " : ""}${t.v[i].toFixed(1)}`;
   const tests = (root) => {
     root.appendChild(el("p", "ct-title", "Test scores, from the least training text to the most"));
     const about = el("p", "ct-sub");
@@ -193,10 +195,10 @@
       bars.appendChild(row);
       return { bar, val, line };
     });
-    const place = (x, t) => `calc((100% - 4.2rem) * ${x / t.max})`;
+    const place = (x, t) => `calc((100% - 5.2rem) * ${x / t.max})`;
     const show = (key) => {
       const t = TESTS.find((x) => x.key === key);
-      about.textContent = `${t.about} Percent right, higher is better.`;
+      about.textContent = `${t.about} Percent right, ★ marks the best score.`;
       const label = guess.querySelector("span");
       guess.style.display = t.guess ? "" : "none";
       label.textContent = t.guess ? `guessing: ${Math.round(t.guess)}%` : "";
@@ -204,8 +206,8 @@
       rows.forEach((r, i) => {
         const v = t.v[i];
         r.bar.style.width = v == null ? "0" : place(v, t);
-        r.val.className = v == null ? "ct-out" : "ct-val";
-        r.val.textContent = v == null ? "not tested" : `${v.toFixed(1)}%`;
+        r.val.className = v == null ? "ct-out" : v === topOf(t) ? "ct-val is-best" : "ct-val";
+        r.val.textContent = v == null ? t.out?.[i] || "not tested" : `${score(t, i)}%`;
         r.line.style.display = t.guess ? "" : "none";
         if (t.guess) r.line.style.left = place(t.guess, t);
       });
@@ -215,7 +217,7 @@
       table(
         "The same numbers as a table",
         ["Model", ...TESTS.map((t) => t.tab)],
-        MODELS.map(([name], i) => [name, ...TESTS.map((t) => (t.v[i] == null ? "–" : t.v[i].toFixed(1)))]),
+        MODELS.map(([name], i) => [name, ...TESTS.map((t) => (t.v[i] == null ? "–" : score(t, i)))]),
       ),
     );
     root.appendChild(el("p", "ct-note", "Base models, all measured by me with the same settings. Training sizes are from each model's own report."));
